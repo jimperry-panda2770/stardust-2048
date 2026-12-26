@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <title>Stardust 2048</title>
 <meta name="description" content="Stardust 2048 is a free space puzzle. Swipe to merge matching worlds, from dust to a sun.">
 <meta name="theme-color" content="#07403f">
+<meta property="og:type" content="website"><meta property="og:title" content="Stardust 2048"><meta property="og:description" content="Swipe to merge matching worlds, from dust to a sun."><meta property="og:url" content="https://jimperry-panda2770.github.io/stardust-2048/"><meta property="og:image" content="https://jimperry-panda2770.github.io/stardust-2048/icon-512.png">
+<link rel="stylesheet" href="kit.css">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -17,6 +20,9 @@
 :root[data-c=ocean]{--bg:#0b3c6b;--deep:#062443;--board:#062443;--cell:#14508a;--line:#1d5a94;--edge:#041a31;--ink:#eef8ff;--onink:#062a4d;--soft:#b8d7f0;--hot:#ffb84d;--sun:#ffe07a;--ring:#ffe07a;--s1:#12497d;--s2:#1a5891;--s3:#256ba8}
 :root[data-c=moon]{color-scheme:light;--bg:#e6eae6;--deep:#ffffff;--board:#2f4a4c;--cell:#486a6d;--line:#c5cfc9;--edge:#1f3335;--ink:#16302f;--onink:#ffffff;--soft:#40595a;--hot:#b0361c;--onhot:#ffffff;--sun:#7d4a00;--onsun:#ffffff;--s1:#d8dfda;--s2:#c9d3cd;--s3:#b8c6bf}
 :root[data-c=dawn]{color-scheme:light;--bg:#ffd3b0;--deep:#fff3e8;--board:#5a2a35;--cell:#7b4452;--line:#eab58f;--edge:#401c25;--ink:#43151f;--onink:#ffffff;--soft:#6b3841;--hot:#a32347;--onhot:#ffffff;--sun:#7f3500;--onsun:#ffffff;--s1:#ffc79c;--s2:#ffb886;--s3:#ffa76f}
+:root[data-c=fantastic]{--bg:#3a0f49;--deep:#1c0626;--board:#1c0626;--cell:#57266a;--line:#6a3a7e;--edge:#0c0212;--ink:#fff;--onink:#2d0334;--soft:#ecd3f3;--hot:#ffafc8;--onhot:#2d0334;--sun:#74d7ee;--onsun:#04222b;--ring:#ffed00;--s1:#471759;--s2:#562369;--s3:#66307a}
+:root[data-c=fantastic] body::before{content:"";position:fixed;inset:0 0 auto;height:8px;z-index:2;background:linear-gradient(90deg,#fff 0 9.09%,#ffafc8 0 18.18%,#74d7ee 0 27.27%,#613915 0 36.36%,#000 0 45.45%,#e40303 0 54.54%,#ff8c00 0 63.63%,#ffed00 0 72.72%,#008026 0 81.81%,#004dff 0 90.9%,#750787 0)}
+:root[data-c=fantastic] main,:root[data-c=fantastic] .sheet>div{padding-top:18px}
 :root.hc{color-scheme:dark;--bg:#000;--deep:#000;--board:#000;--cell:#2a2a2a;--line:#fff;--edge:#fff;--ink:#fff;--onink:#000;--soft:#fff;--hot:#ffe100;--onhot:#000;--sun:#ffe100;--onsun:#000;--ring:#ffe100;--cream:#fff;--s1:#000;--s2:#000;--s3:#000}
 .hc .ico,.hc .num,.hc #tools button,.hc #tourbar button,.hc #foot button,.hc details,.hc #tabs,.hc .opts button{box-shadow:inset 0 0 0 2px #fff}
 .hc .t b,.hc .eg b{color:#fff!important;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,-1.5px -1.5px #000,1.5px -1.5px #000,-1.5px 1.5px #000,1.5px 1.5px #000}
@@ -35,7 +41,7 @@ h1,h2,p{margin:0}h2{font-size:23px;font-weight:600;line-height:1.1}
 <style>
 #sky{position:absolute;inset:0 0 auto;height:260px;overflow:hidden;pointer-events:none}#sky svg{position:absolute;top:-90px;right:max(-110px,calc(50% - 360px));width:300px}
 header,#bar{position:relative;display:flex;gap:8px;align-items:center}
-h1{flex:1;font-size:clamp(24px,7.2vw,32px);font-weight:700;line-height:1;white-space:nowrap}
+h1{flex:1;font-size:clamp(19px,5.7vw,32px);font-weight:700;line-height:1;white-space:nowrap}
 .ico{width:46px;height:46px;background:var(--deep);display:grid;place-items:center;padding:0;flex:none}.ico svg{width:26px;height:26px}
 #sound[aria-pressed=true]{background:var(--sun);color:var(--onsun)}#sound[aria-pressed=true] .off{display:none}
 #sound.flash{animation:red .8s ease-out}@keyframes red{0%,45%{background:#ff2a2a;color:#fff;box-shadow:0 0 0 0 #ff2a2a}to{box-shadow:0 0 0 26px #ff2a2a00}}
@@ -52,7 +58,7 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{back
 
 <header><h1>Stardust 2048</h1>
 <button id="sound" class="ico" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 19V6.500L21 4V16.5"/><circle cx="6.5" cy="19" r="3" fill="currentColor"/><circle cx="18" cy="16.5" r="3" fill="currentColor"/><path class="off" d="M3 3L23 23" stroke="var(--hot)" stroke-width="3"/></svg></button>
-<button id="helpb" class="ico" aria-label="Help"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.5 9.500a4.5 4.5 0 1 1 6.5 4c-1.4.8-2 1.6-2 3M13 21.500v.1"/></svg></button><button id="pause" class="ico" aria-label="Pause"><svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="5" height="18" rx="2"/><rect x="15" y="4" width="5" height="18" rx="2"/></svg></button></header>
+<button id="fbb" class="ico" data-do="feedback" aria-label="Feedback"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h18v13H12l-5 4v-4H4z"/></svg></button><button id="helpb" class="ico" aria-label="Help"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8.5 9.500a4.5 4.5 0 1 1 6.5 4c-1.4.8-2 1.6-2 3M13 21.500v.1"/></svg></button><button id="pause" class="ico" aria-label="Pause"><svg viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="5" height="18" rx="2"/><rect x="15" y="4" width="5" height="18" rx="2"/></svg></button></header>
 <div id="bar"><div id="pick"><select id="mode" aria-label="Game mode"></select><svg viewBox="0 0 16 16" fill="none" stroke="var(--onink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></div><div class="num">Score<b id="score">0</b></div><div class="num">Best<b id="best">0</b></div></div>
 <p id="rule"></p>
 <div id="stat"><span id="info" aria-live="polite"></span><span id="streak"></span></div>
@@ -102,8 +108,10 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{back
 <style>
 .sheet{position:fixed;inset:0;background:var(--bg);z-index:15;overflow-y:auto}
 .sheet>div{max-width:500px;min-height:100%;margin:auto;padding:12px 16px 12px;display:flex;flex-direction:column;gap:9px}
-#foot{display:grid;grid-template-columns:1.3fr .8fr 1fr;gap:8px;margin-top:auto}#foot button{background:var(--deep);min-height:46px;padding:4px;line-height:1.1;font-size:15px}.top{gap:8px;display:flex;justify-content:space-between;align-items:center}.top h2{font-size:clamp(24px,7.4vw,30px);font-weight:700;white-space:nowrap}.top .go{padding:0 18px;white-space:nowrap}
+#foot{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:auto}#foot button{background:var(--deep);min-height:46px;padding:4px;line-height:1.1;font-size:15px}.top{gap:8px;display:flex;justify-content:space-between;align-items:center}.top h2{font-size:clamp(20px,6vw,30px);font-weight:700;white-space:nowrap}.top .go{padding:0 18px;white-space:nowrap}
 .go{background:var(--hot);color:var(--onhot);font-weight:600;padding:0 22px}
+#foot button{grid-column:span 3}#foot button:nth-child(1){grid-column:span 5}#foot button:nth-child(3){grid-column:span 4}.rd{margin-left:auto}#pause{position:relative}#pause.dot::after{content:"";position:absolute;top:5px;right:5px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid #fff}
+@media (max-width:374px){.ico{width:40px}header,#bar{gap:5px}h1{font-size:21px}}
 #menup{color:var(--soft);margin:-4px 0 0}#stats{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#stats th,#stats td{padding:0 4px;height:46px;text-align:right;border-bottom:2px solid var(--line);font-weight:500}#stats th:first-child{text-align:left}#stats thead th{height:34px;color:var(--soft);font-size:14px}#stats tbody th{font-weight:600}#stats svg{width:30px;vertical-align:middle;margin-right:6px;overflow:visible}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--deep);padding:4px;border-radius:18px}
 #tabs button{background:none}#tabs button[aria-pressed=true]{background:var(--ink);color:var(--onink);font-weight:600}
@@ -116,15 +124,12 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{back
 #life .no svg{filter:brightness(0) opacity(.4)}#life b{display:block;color:var(--ink);font-size:15px}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-90px);background:var(--sun);color:var(--onsun);font-weight:600;padding:11px 18px;border-radius:16px;transition:transform .25s;z-index:20;width:max-content;max-width:90vw;text-align:center;visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}
 </style>
-<div id="menu" class="sheet" role="dialog" aria-label="Paused" hidden><div><div class="top"><h2 id="menuh">Paused</h2><button id="resume" class="go">Resume</button></div><p id="menup"></p>
+<div id="menu" class="sheet" role="dialog" aria-label="Paused" hidden><div><div class="top"><h2 id="menuh">Paused</h2><button id="resume" class="go">Resume</button></div><p id="menup"></p><button id="newb" class="go" data-do="news" hidden>An update is ready</button>
 <div id="tabs"><button id="tabg" aria-pressed="true">Challenges</button><button id="tabl" aria-pressed="false">Worlds</button><button id="tabs3" aria-pressed="false">Stats</button></div>
-<ul id="goals"></ul><div id="life" hidden></div><table id="stats" hidden></table><div id="foot"><button id="lookb">Colors and text</button><button id="help2">Help</button><button id="speed"></button></div></div></div>
+<ul id="goals"></ul><div id="life" hidden></div><table id="stats" hidden></table><div id="foot"><button id="lookb">Colors and text</button><button id="help2">Help</button><button id="speed"></button><button data-do="feedback">Feedback</button><button data-do="share">Share</button><button data-do="backup">Backup</button><button data-do="credits">Credits</button></div></div></div>
 <style>
 details{background:var(--deep);border-radius:14px}summary{min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:600;border-radius:14px}summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:9px;height:9px;border:solid var(--sun);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px)}details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-details p,#news p,#news li{color:var(--soft);line-height:1.45}details p{padding:0 16px 14px}#help .wide{padding:0 16px;font-weight:600;min-height:50px}#install{background:var(--ink);color:var(--onink)}
-#news ul,#log ul{margin:8px 0 0;padding-left:22px;display:grid;gap:8px}#log{padding:0 16px 14px}#log li{color:var(--soft)}#log b{display:block;margin-top:10px}#ver{color:var(--soft);font-size:14px;text-align:center}
-#fresh{position:fixed;left:12px;right:12px;bottom:12px;max-width:476px;margin:auto;background:var(--sun);color:var(--onsun);border-radius:18px;padding:12px 12px 12px 16px;display:flex;gap:10px;align-items:center;z-index:30;font-weight:600;line-height:1.25}#fresh span{flex:1}#fresh button{background:var(--onsun);color:var(--sun);padding:0 16px}#fresh #later{background:none;color:var(--onsun);padding:0 8px}
 </style>
 <style>
 #look>div{gap:7px}.lab{font-weight:600;margin-top:5px}.opts{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -138,358 +143,8 @@ details p,#news p,#news li{color:var(--soft);line-height:1.45}details p{padding:
 <div class="lab" id="l2">Number size</div><div class="opts c4" data-o="size" role="group" aria-labelledby="l2"><button data-v="0">Small</button><button data-v="1">Medium</button><button data-v="2">Large</button><button data-v="3">Extra</button></div>
 <div class="lab" id="l3">Font</div><div class="opts" data-o="font" role="group" aria-labelledby="l3"><button data-v="play" style="font-family:Fredoka">Playful</button><button data-v="clean" style="font-family:Figtree">Clean</button><button data-v="clear" style="font-family:'Atkinson Hyperlegible'">Easy to read</button><button data-v="wide" style="font-family:Lexend">Wide</button></div>
 <div class="opts" style="margin-top:5px"><button id="hc">High contrast</button><button id="lookreset">Original look</button></div></div></div>
-<div id="help" class="sheet" role="dialog" aria-label="Help" hidden><div><div class="top"><h2>Help</h2><button class="go" id="helpx">Done</button></div>
-<button class="go wide" id="showtour">Show me the walkthrough</button>
-<button class="wide" id="install" hidden>Install on this phone</button>
-<details name="h"><summary>The basics</summary><p>Swipe, and every tile slides that way until it hits something. Two matching worlds merge into the next one up. One new tile arrives after each swipe. Make a Sun at 2048, then keep going.</p></details>
-<details name="h"><summary>Game modes</summary><p><b>Learn:</b> drag one tile onto its match. You can't lose.<br><b>Classic:</b> the original rules.<br><b>Meteors:</b> a rock lands every 12 moves. Merge right beside it twice to smash it.<br><b>Boss rounds:</b> merge beside the giant asteroid to hurt it. Bigger merges hit harder.<br><b>Rush:</b> 60 seconds. Merging 16 or higher wins time back.<br><b>Daily:</b> the same tiles for everyone that day, with no powers.<br><b>Big sky:</b> a roomy 5 by 5 board.</p></details>
-<details name="h"><summary>Undo, Zap, Swap and wild stars</summary><p>Undo takes back a move. Zap removes a tile, or hits a boss for 10. Swap trades two tiles. You earn more by reaching new worlds from 128 up. A rainbow wild star merges with any number and doubles it. Wild stars don't appear in Learn or Classic.</p></details>
-<details name="h"><summary>Tips when you're stuck</summary><p>Pick a corner and keep your biggest tile there. Swipe mostly in the two directions that push toward it. Line up big worlds beside it in order, so one merge sets off the next.</p></details>
-<details name="h"><summary>Score and streaks</summary><p>Each merge scores the number it makes. Outside Learn and Classic, merging on 5 swipes in a row doubles your score, and 10 in a row triples it.</p></details>
-<details name="h"><summary>Colors, numbers and fonts</summary><p>On the pause screen, open Colors and text. There are six color themes, four number sizes, four fonts and a high contrast look. The tiles at the top show how it will look.</p></details>
-<details name="h"><summary>Challenges and stats</summary><p>The pause screen lists your challenges, the worlds you have reached, and your games, best score and top world in each mode.</p></details>
-<details name="h"><summary>Sound, speed and read aloud</summary><p>The music note turns sound on or off, and the game remembers your choice. In the walkthrough, Read aloud speaks each step. On the pause screen, Speed switches between calm and quick slides.</p></details>
-<details name="h"><summary>Saving and installing</summary><p>Games, best scores and challenges save by themselves on this device only. On Android, open the browser menu and choose Install app or Add to Home screen. On iPhone, open the Share menu in Safari and choose Add to Home Screen. Once it has loaded, the game also works offline.</p></details>
-<details name="h"><summary>What's new</summary><div id="log"></div></details>
-<div id="ver"></div></div></div>
-<div id="news" class="sheet" role="dialog" aria-label="What's new" hidden><div><div class="top"><h2>What's new</h2><button class="go" id="newsx">Play</button></div><p id="newsv"></p><ul id="newsl"></ul><button class="go" id="updnow" style="min-height:50px;margin-top:8px" hidden>Update now</button></div></div>
-<div id="fresh" role="status" hidden><span>An update is ready</span><button id="later">Later</button><button id="see">See what's new</button></div>
 <div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="cp"><circle cx="50" cy="50" r="42"/></clipPath></svg>
 </main>
-<script src="version.js"></script>
-<script>{
-const $=i=>document.getElementById(i);
-// ---------- worlds: name, base colour, number colour, scale, surface, behind, in front
-const crater=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
-const rays=(n,c,a,b)=>{let s='';for(let i=0;i<n;i++)s+=`<path d="M44 ${50-a}L50 ${50-b}L56 ${50-a}Z" fill="${c}" transform="rotate(${360/n*i} 50 50)"/>`;return s};
-const W=[
-['Dust','#e3cfb8','#4a3020',.68,crater(28,30,5,'#c9ae92')+crater(70,72,7,'#c9ae92')],
-['Pebble','#bf9a7c','#2f1a0e',.74,crater(26,64,9,'#a37e62')+crater(74,28,7,'#a37e62')],
-['Comet','#c4eef0','#0b3f4a',.72,crater(30,26,8,'#e8fbfb'),'<path d="M22 24L98 -4L78 24L112 22L80 66Z" fill="#7fd0d6"/>'],
-['Asteroid','#a4623c','#fff4df',.84,crater(24,34,9,'#844a2b')+crater(76,70,11,'#844a2b')+crater(68,18,5,'#844a2b')],
-['Moon','#eeeae0','#3b3a44',.86,crater(24,30,10,'#d3cdc0')+crater(78,62,9,'#d3cdc0')+crater(42,84,8,'#d3cdc0')],
-['Red world','#e2502f','#fff4df',.9,'<path d="M0 66Q30 54 56 72T100 64V84Q60 92 0 80Z" fill="#b93a20"/><ellipse cx="46" cy="9" rx="22" ry="8" fill="#fff0e4"/>'],
-['Ocean world','#1f86d6','#fff',.94,'<path d="M4 30Q24 6 44 18Q46 32 28 36Q22 50 6 46Z" fill="#46b86a"/><path d="M62 66Q84 56 96 66V92H66Q54 80 62 66Z" fill="#46b86a"/><path d="M52 14h30M10 74h28" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>'],
-['Ice giant','#86e6da','#0a4547',.96,'<path d="M0 26H100V36H0ZM0 68H100V74H0Z" fill="#b9f5ec"/><path d="M0 76H100V88H0Z" fill="#5cc9be"/>'],
-['Ringed giant','#f4bf62','#4a2705',.78,'<path d="M0 24H100V34H0ZM0 70H100V82H0Z" fill="#dc9a3e"/>','<ellipse cx="50" cy="54" rx="66" ry="17" fill="none" stroke="#ffe7b5" stroke-width="7" transform="rotate(-16 50 54)"/>','<path d="M-16 54A66 17 0 0 0 116 54" fill="none" stroke="#ffe7b5" stroke-width="7" transform="rotate(-16 50 54)"/>'],
-['Gas giant','#f08a5d','#3a0f05',1.06,'<path d="M0 18H100V28H0ZM0 66H100V78H0Z" fill="#ffd0a6"/><path d="M0 28H100V34H0Z" fill="#c95b36"/><ellipse cx="70" cy="74" rx="13" ry="7" fill="#c0412a"/>'],
-['Sun','#ffd24a','#5a2b00',.86,'<circle cx="50" cy="50" r="33" fill="#ffe588"/>',rays(12,'#ff9a3d',38,58)],
-['Blue star','#8fd6ff','#06324f',.88,'<circle cx="50" cy="50" r="32" fill="#e6f7ff"/>',rays(8,'#fff',38,62)],
-['Black hole','#0a0508','#fff4df',.8,'','<circle cx="50" cy="50" r="50" fill="none" stroke="#ff7a59" stroke-width="9"/><ellipse cx="50" cy="50" rx="66" ry="13" fill="none" stroke="#ffd24a" stroke-width="7" transform="rotate(-14 50 50)"/>']];
-const lv=v=>Math.min(Math.log2(v),W.length)-1;
-const art=l=>{const w=W[l];return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) scale(${w[3]}) translate(-50 -50)">${w[5]||''}<g clip-path="url(#cp)"><circle cx="50" cy="50" r="42" fill="${w[1]}"/>${w[4]}${l<10?'<path fill-rule="evenodd" d="M0 0H100V100H0ZM-4 42a45 45 0 1 0 90 0a45 45 0 1 0 -90 0" fill="#1a0a20" opacity=".25"/>':''}</g>${w[6]||''}</g></svg>`};
-const rock=hp=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 20L52 9L82 24L92 56L74 88L38 92L10 66Z" fill="#6d4a50"/><path d="M82 24L92 56L74 88L38 92L58 62Z" fill="#4d3038"/><path d="M22 20L52 9L46 34L26 42Z" fill="#94696c"/>${hp<2?'<path d="M50 9L42 34L60 50L44 68L52 91" fill="none" stroke="#ff7a59" stroke-width="6" stroke-linejoin="round"/>':''}</svg>`;
-
-const wild=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4L64 34L97 38L73 61L79 94L50 78L21 94L27 61L3 38L36 34Z" fill="#ff5fa2" stroke="#fff4df" stroke-width="5" stroke-linejoin="round"/><path d="M50 4L64 34L50 52Z" fill="#ffd24a"/><path d="M97 38L73 61L50 52Z" fill="#5fe08a"/><path d="M79 94L50 78L50 52Z" fill="#4fb8ff"/><path d="M21 94L27 61L50 52Z" fill="#b58cff"/><path d="M3 38L36 34L50 52Z" fill="#ff8a4a"/><circle cx="50" cy="52" r="11" fill="#fff"/></svg>`;
-const BOSS=`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 16L46 4L76 10L95 36L93 68L72 93L36 96L9 76L4 42Z" fill="#7b4f58"/><path d="M76 10L95 36L93 68L72 93L36 96L62 80L80 50Z" fill="#54333d"/><path d="M20 16L46 4L40 20L16 34Z" fill="#a8767b"/><circle cx="22" cy="60" r="7" fill="#5f3a44"/><circle cx="66" cy="19" r="6" fill="#5f3a44"/><circle cx="35" cy="42" r="10" fill="#fff4df"/><circle cx="64" cy="42" r="10" fill="#fff4df"/><circle cx="37" cy="45" r="4.5" fill="#1c0d12"/><circle cx="62" cy="45" r="4.5" fill="#1c0d12"/><path d="M20 27L46 37M80 27L54 37" stroke="#2c171d" stroke-width="7" stroke-linecap="round"/><path d="M32 70Q50 56 68 70Q50 66 32 70Z" fill="#1c0d12" stroke="#1c0d12" stroke-width="4" stroke-linejoin="round"/></svg>`;
-
-const M={
- learn:['Learn',4,"Drag a world onto its match. Nothing else moves, and you can't lose."],
- classic:['Classic',4,'The original rules, with no wild stars. Make a Sun at 2048, then keep going.'],
- meteors:['Meteors',4,'A space rock lands every 12 moves. Merge right beside it twice to smash it.'],
- boss:['Boss rounds',5,'Merge beside the giant asteroid to hurt it. Bigger merges hit harder. Beat it before its rubble fills the board.'],
- rush:['Rush',4,'60 seconds on the clock. Merging 16 or higher wins time back.'],
- daily:['Daily',4,'Everyone gets the same tiles today. No powers, just skill.'],
- big:['Big sky',5,'A roomy 5 by 5 board, for long games and black holes.']};
-const G=[
- ['triple','Triple play','Merge three pairs in one swipe'],
- ['streak','On a roll','Merge something 10 swipes in a row'],
- ['fast','Fast orbit','Make a 128 within 80 moves'],
- ['noup','Never look up','Make a 256 without once swiping up'],
- ['eight','Full collection','Have 8 different worlds on the board at once'],
- ['pure','Purist','Make a 512 without using a power'],
- ['rocks','Rock breaker','Smash 5 meteors in one game'],
- ['rush','Beat the clock','Last 3 minutes in Rush'],
- ['daily','Daily hero','Score 3,000 in a Daily game'],
- ['sun','Star maker','Make a Sun']];
-
-// ---------- saved data
-const KEY='stardust2048';
-let D={mode:'classic',best:{},saves:{},goals:{},seen:1,sound:false};
-const load=d=>{if(d&&d.saves)D={...D,...d}};
-try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-const save=()=>{if(tour!==null)return;D.saves[D.mode]=S;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
-let hitT=0,tour=null,S,aim=null,first=null,running=false,last=0,paintT=0;
-const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-const rnd=()=>{S.rng=(S.rng+0x6D2B79F5)|0;let t=Math.imul(S.rng^S.rng>>>15,1|S.rng);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const at=(r,c)=>S.tiles.find(t=>t.r===r&&t.c===c);
-const empties=()=>{const a=[];for(let r=0;r<S.n;r++)for(let c=0;c<S.n;c++)if(!at(r,c))a.push([r,c]);return a};
-function spawn(v){const e=empties();if(!e.length)return;
- const w=v==null&&D.mode!=='classic'&&D.mode!=='learn'&&S.moves>=8&&!S.tiles.some(t=>t.w)&&rnd()<.05;if(w)v=1;const [r,c]=e[Math.floor(rnd()*e.length)];
- const t={id:S.id++,v:v??(rnd()<.9?2:4),r,c};if(v===0)t.hp=2;if(w)t.w=1;S.tiles.push(t);return t}
-// boss: four blocked cells plus health; throws rubble as moves pass
-const chunk=()=>Math.max(6,11-S.round);
-function land(){let b=null;
- for(let r=0;r<S.n-1;r++)for(let c=0;c<S.n-1;c++){const sum=S.tiles.filter(t=>t.r>=r&&t.r<=r+1&&t.c>=c&&t.c<=c+1).reduce((a,t)=>a+t.v,0)+rnd()*.9;if(!b||sum<b.sum)b={r,c,sum}}
- const {r,c}=b,moved=S.tiles.filter(t=>t.r>=r&&t.r<=r+1&&t.c>=c&&t.c<=c+1).sort((a,b)=>b.v-a.v);
- S.tiles=S.tiles.filter(t=>!moved.includes(t));
- for(let i=0;i<4;i++)S.tiles.push({id:S.id++,v:0,b:1,hp:9,r:r+(i>>1),c:c+i%2});
- for(const t of moved){const e=empties();if(!e.length)break;[t.r,t.c]=e[Math.floor(rnd()*e.length)];S.tiles.push(t)}
- S.round++;const hp=10+8*S.round;S.boss={r,c,hp,max:hp,age:0}}
-function hurt(d){const b=S.boss;b.hp-=d;hitT=1;if(b.hp>0)return;
- S.tiles=S.tiles.filter(t=>t.v);S.boss=null;S.next=10;S.score+=500*S.round;S.pow.zap++;toast(`Boss ${S.round} beaten! +${500*S.round} and a zap`);beep(660,.5)}
-function rubble(){const near=empties().filter(([r,c])=>S.tiles.some(t=>!t.v&&Math.abs(t.r-r)+Math.abs(t.c-c)===1));if(!near.length||empties().length<2)return;
- const [r,c]=near[Math.floor(rnd()*near.length)];S.tiles.push({id:S.id++,v:0,hp:1,r,c});beep(70,.3,'sawtooth')}
-// learn: drag or tap one tile onto its match
-const pair=()=>{for(const a of [...S.tiles].sort((a,b)=>b.v-a.v)){const b=S.tiles.find(o=>o!==a&&o.v===a.v);if(b)return[a,b]}};
-const ensure=()=>{while(!pair()&&empties().length)spawn(2)};
-const unmark=()=>document.querySelectorAll('.match,.held,.pick').forEach(e=>e.classList.remove('match','held','pick'));
-const mark=a=>a.forEach(t=>$('t'+t.id)?.classList.add('match'));
-function join(a,b){unmark();first=null;b.v*=2;a.r=b.r;a.c=b.c;S.tiles.splice(S.tiles.indexOf(a),1);S.moves++;S.score+=b.v;tally();spawn();ensure();
- beep(180*2**(lv(b.v)/5));if(lv(b.v)+1>D.seen){D.seen=lv(b.v)+1;lists()}draw([b],[a]);save();
- if(!pair())panel('Board full','Nice work getting this far.',[['New game',fresh]]);
- else if(S.moves===10){const g=S;setTimeout(()=>{if(S===g&&tour===null&&!sheetOpen())panel("You've got it!",'In the real game you swipe, and every tile slides together.',[['Try Classic',()=>open('classic')],['Keep learning',()=>hud()]])},1100)}}
-let drag=null;
-const cellAt=(x,y)=>{const b=$('grid').getBoundingClientRect();return at(Math.floor((y-b.top)/b.height*S.n),Math.floor((x-b.left)/b.width*S.n))};
-function grab(e){const t=cellAt(e.clientX,e.clientY);if(!t)return;
- if(first&&first!==t&&first.v===t.v&&S.tiles.includes(first)){join(first,t);return}
- unmark();first=null;drag={t,x:e.clientX,y:e.clientY,id:e.pointerId,far:false};$('t'+t.id).classList.add('held');mark(S.tiles.filter(o=>o!==t&&o.v===t.v))}
-function pull(e){if(drag.id!==e.pointerId)return;const {t}=drag,x=e.clientX-drag.x,y=e.clientY-drag.y;if(Math.hypot(x,y)>10)drag.far=true;$('t'+t.id).style.transform=`translate(calc(${t.c*100}% + ${x}px),calc(${t.r*100}% + ${y}px))`}
-function drop(e){const {t,far}=drag,o=e&&cellAt(e.clientX,e.clientY),el=$('t'+t.id);drag=null;
- if(far&&o&&o!==t&&o.v===t.v){el.classList.remove('held');join(t,o);return}
- el.classList.remove('held');place(el,t);
- if(!far&&e){first=t;el.classList.add('pick')}else{unmark();if(o&&o!==t)toast('Those two don\u2019t match')}}
-
-// ---------- walkthrough: scripted boards, played with real swipes
-let todo=[];
-const Q=[
- ['Swipe to slide','Swipe right. Every tile slides as far as it can go.','See? They all moved together.',['right'],84,[[2,1,0],[4,2,1]]],
- ['Matching worlds merge','These two match. Swipe left to bring them together.','Two 2s became a 4. That is the whole idea.',['left'],70,[[2,1,1],[2,1,3]]],
- ['One new tile each swipe','Swipe down and watch for the new tile that fades in.','A new tile arrives after every swipe, so keep merging to make room.',['down'],30,[[4,2,0],[8,3,1],[2,1,2]],1],
- ['One merge at a time','Swipe left. The 2s join, but the new 4 waits for the next swipe. Then swipe left again.','A tile can only merge once per swipe.',['left','left'],75,[[2,1,0],[2,1,1],[4,1,2]]],
- ['Keep your biggest cornered','Line up big worlds beside it, then swipe left three times and watch the chain.','That chain is how big scores happen.',['left','left','left'],35,[[64,3,0],[32,3,1],[16,3,2],[16,3,3]]],
- ['When the board fills up','No room and no matches ends the game, but Undo, Zap or Swap can save you.','',[],0,[2,8,4,16,32,4,64,2,8,128,2,32,4,16,8,2].map((v,i)=>[v,i>>2,i%4])],
- ['Do you want sound?','Merges chime and falling rocks rumble. The music note at the top changes it any time.','',[],0,[[2048,1,1],[1024,1,2],[512,2,1],[256,2,2]]]];
-const ARROW={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
-function step(i){tour=i;const q=Q[i];todo=[...q[3]];S={n:4,id:100,rng:7,moves:0,tiles:q[5].map(([v,r,c],k)=>({id:k+1,v,r,c}))};
- document.querySelector('main').classList.add('touring');document.querySelector('main').classList.remove('learn');
- $('over').hidden=true;$('tiles').innerHTML='';board();draw();
- $('tn').textContent=`Step ${i+1} of ${Q.length}`;$('th').textContent=q[0];$('tp').textContent=q[1];$('tback').disabled=!i;$('tback').style.opacity=i?1:.45;coach()}
-function coach(){const q=Q[tour],end=tour===Q.length-1,h=$('hand');
- $('tskip').textContent=end?'Keep it quiet':'Skip';$('tgo').textContent=end?'Sound on':todo.length?'Show me':'Next';
- h.hidden=!todo.length;if(todo.length){const [x,y]=ARROW[todo[0]];h.style.cssText=`top:${q[4]}%;--x:${x};--y:${y}`;h.innerHTML=`<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${Math.atan2(y,x)}rad)"><path d="M5 17H28M19 8l9 9-9 9"/></svg>`}
- else if(q[2])$('tp').textContent=q[2];if(reading)say()}
-function tourMove(d){if(!todo.length)return;if(d!==todo[0]){toast('Try swiping '+todo[0]);return}
- const {merged,dead}=slide(d);todo.shift();if(Q[tour][6])spawn(2);if(merged.length)beep(180*2**(lv(merged[0].v)/5));draw(merged,dead);coach()}
-function tourStart(){running=false;if(aim)setAim(null);save();$('menu').hidden=true;step(0)}
-// read the walkthrough out loud with the phone's own voice
-let reading=false;const voice=window.speechSynthesis;$('aloud').hidden=!voice;
-const hush=()=>{try{voice?.cancel()}catch(e){}};
-function say(){hush();try{const u=new SpeechSynthesisUtterance($('th').textContent.replace(/[?.!]?$/,m=>m||'.')+' '+$('tp').textContent);u.lang='en-US';u.rate=.95;voice.speak(u)}catch(e){}}
-$('aloud').onclick=()=>{reading=!reading;$('aloud').setAttribute('aria-pressed',reading);reading?say():hush()};
-function pickSound(on){const was=D.sound,first=!D.toured;D.sound=on;snd();if(on)beep(523,.25);else if(was)redFlash();tourEnd(D.mode);
- if(first&&$('over').hidden)panel('Ready to play?','Learn lets you drag one tile at a time. Classic is the real thing.',[['Play Classic',()=>D.mode==='classic'?hud():open('classic')],['Try Learn',()=>open('learn')]])}
-function tourEnd(m){hush();reading=false;$('aloud').setAttribute('aria-pressed',false);tour=null;D.toured=true;$('hand').hidden=true;document.querySelector('main').classList.remove('touring');if(D.saves[m])D.saves[m].hist??=[];open(m)}
-function fresh(){
- const daily=D.mode==='daily';
- S={n:M[D.mode][1],tiles:[],id:1,score:0,moves:0,streak:0,ups:0,used:0,cracked:0,got:64,won:false,over:false,boss:null,round:0,next:0,time:60,played:0,hist:[],day:today(),
-  rng:daily?today():Math.floor(Math.random()*2**31),pow:daily?{undo:0,zap:0,swap:0}:{undo:3,zap:1,swap:1}};
- spawn();spawn();if(D.mode==='boss')land();if(D.mode==='learn'){for(let i=0;i<4;i++)spawn();ensure()}start()}
-function start(){running=false;setAim(null);$('tiles').innerHTML='';board();draw();check();save()}
-function open(mode){D.mode=mode;const s=D.saves[mode];if(s&&!(mode==='daily'&&s.day!==today())){S=s;start()}else fresh()}
-
-// ---------- drawing
-function board(){const b=$('board');b.style.setProperty('--n',S.n);size();
- let h='';for(let r=0;r<S.n;r++)for(let c=0;c<S.n;c++)h+=`<i style="transform:translate(${c*100}%,${r*100}%)"></i>`;$('grid').innerHTML=h}
-const ms=()=>D.quick?110:240;
-const pace=()=>{$('board').style.setProperty('--ms',ms()+'ms');$('speed').textContent=D.quick?'Speed: quick':'Speed: calm'};
-const size=()=>$('board').style.setProperty('--u',(($('board').clientWidth-16)/(S?S.n:4)/100)+'px');
-function look(el,t){const k=t.v+'/'+(t.hp||0)+(t.w||'');if(el.dataset.k===k)return;el.dataset.k=k;
- if(!t.v){el.innerHTML=`<div>${rock(t.hp)}</div>`;return}
- if(t.w){el.innerHTML=`<div role="img" aria-label="Wild star">${wild}</div>`;return}
- const l=lv(t.v),d=String(t.v).length;el.innerHTML=`<div>${art(l)}<b style="color:${W[l][2]};--f:${[0,38,37,33,27,23][d]||19};--m:${d>3?1.08:d>2?1.2:9}">${t.v}</b></div>`}
-function place(el,t){el.style.transform=`translate(${t.c*100}%,${t.r*100}%)`}
-function draw(merged=[],dead=[]){
- const box=$('tiles'),live=new Set(S.tiles.map(t=>'t'+t.id));
- for(const t of dead){const el=$('t'+t.id);if(el)place(el,t);live.add('t'+t.id)}
- if(S.boss)live.add('boss');for(const el of [...box.children])if(!live.has(el.id))el.remove();
- for(const t of S.tiles){if(t.b)continue;let el=$('t'+t.id);
-  if(!el){el=document.createElement('div');el.id='t'+t.id;el.className='t new';look(el,t);place(el,t);box.append(el)}
-  else{place(el,t);if(!merged.includes(t))look(el,t)}}
- if(S.boss){let el=$('boss');const b=S.boss;if(!el){el=document.createElement('div');el.id='boss';el.className='t boss new';el.innerHTML=`<div>${BOSS}<u><i></i></u></div>`;box.append(el)}
-  el.style.transform=`translate(${b.c*50}%,${b.r*50}%)`;el.querySelector('i').style.width=b.hp/b.max*100+'%';if(hitT){el.className='t boss';void el.offsetWidth;el.className='t boss hit'}}
- hitT=0;clearTimeout(paintT);
- if(merged.length||dead.length)paintT=setTimeout(()=>{
-  for(const t of dead)$('t'+t.id)?.remove();
-  for(const t of S.tiles){const el=$('t'+t.id);if(!el)continue;look(el,t);
-   if(merged.includes(t)){el.className='t';void el.offsetWidth;el.className='t pop'}}},ms());
- hud()}
-const mult=()=>D.mode==='classic'?1:S.streak>=10?3:S.streak>=5?2:1;
-function hud(){
- if(tour!==null)return;document.querySelector('main').classList.toggle('learn',D.mode==='learn');
- $('score').textContent=S.score.toLocaleString();
- D.best[D.mode]=Math.max(D.best[D.mode]||0,S.score);$('best').textContent=D.best[D.mode].toLocaleString();
- $('mode').value=D.mode;
- $('rule').textContent=M[D.mode][2];
- $('streak').innerHTML=S.streak>1?`Streak ${S.streak}${mult()>1?` <b>x${mult()}</b>`:''}`:'';
- for(const p of ['undo','zap','swap']){const b=$(p);b.querySelector('small').textContent=S.pow[p]+' left';b.disabled=!S.pow[p]||(p==='undo'&&!S.hist.length)}clock()}
-function clock(){if(tour!==null)return;const m=S.moves,i=$('info');let s;
- if(aim)s=aim==='zap'?'Tap a tile to remove it':first?'Now tap the tile to swap it with':'Tap the first tile to swap';
- else if(D.mode==='rush')s=`${Math.ceil(S.time)} seconds${running?'':S.moves?', swipe to resume':', swipe to start'}`;
- else if(D.mode==='meteors')s=`Next rock in ${12-m%12}`;
- else if(D.mode==='learn')s=`${m} ${m===1?'merge':'merges'}`;
- else if(D.mode==='boss')s=S.boss?`Boss ${S.round}: ${S.boss.hp} health, rubble in ${chunk()-S.boss.age%chunk()}`:`Next boss in ${S.next}`;
- else s=`${m} ${m===1?'move':'moves'}`;
- if(i.textContent!==s)i.textContent=s}
-function lists(){
- $('life').innerHTML=W.map((w,i)=>`<div class="${i<D.seen?'':'no'}">${art(i)}<b>${2**(i+1)}</b>${i<D.seen?w[0]:'Not yet'}</div>`).join('');
- $('goals').innerHTML=G.map(g=>{const y=D.goals[g[0]];return `<li class="${y?'yes':''}"><svg viewBox="0 0 32 32" role="img" aria-label="${y?'Done':'Not done'}"><circle cx="16" cy="16" r="13" fill="${y?'var(--sun)':'none'}" stroke="${y?'var(--sun)':'var(--soft)'}" stroke-width="2.5"/>${y?'<path d="M10 16l4 5 8-10" fill="none" stroke="var(--onsun)" stroke-width="3.5"/>':''}</svg><span>${g[1]}<small>${g[2]}</small></span></li>`}).join('');
- stats()}
-let toastT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
-// games are counted from their first move
-function tally(){const st=(D.stats??={})[D.mode]??={games:0,big:0};if(!S.counted){S.counted=1;st.games++}st.big=Math.max(st.big,...S.tiles.map(t=>t.v))}
-function stats(){$('stats').innerHTML='<thead><tr><th>Mode</th><th>Games</th><th>Best</th><th>Top world</th></tr></thead><tbody>'+Object.keys(M).map(k=>{const s=D.stats?.[k],b=s?.big>1?s.big:0;return `<tr><th>${M[k][0]}</th><td>${s?.games||0}</td><td>${(D.best[k]||0).toLocaleString()}</td><td>${b?art(lv(b))+b:'None yet'}</td></tr>`}).join('')+'</tbody>'}
-function win(id){if(D.goals[id])return;D.goals[id]=1;toast('Challenge done: '+G.find(g=>g[0]===id)[1]);lists()}
-
-// ---------- sound (off until switched on)
-let ac;function beep(f,d=.12,type='triangle'){if(!D.sound)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.13,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-
-// ---------- rules
-const snap=()=>{const {hist,pow,got,time,played,used,counted,...k}=S;S.hist.push(JSON.stringify(k));if(S.hist.length>12)S.hist.shift()};
-function slide(d){const n=S.n;
- const merged=[],dead=[];
- for(let a=0;a<n;a++){let prev=null,pos=0;
-  for(let i=0;i<n;i++){
-   const cell=j=>d==='left'?[a,j]:d==='right'?[a,n-1-j]:d==='up'?[j,a]:[n-1-j,a];
-   const t=at(...cell(i));if(!t)continue;
-   if(!t.v){prev=null;pos=i+1;continue}
-   if(prev&&(prev.v===t.v||prev.w||t.w)&&!merged.includes(prev)){prev.v=Math.max(prev.v,t.v)*2;delete prev.w;merged.push(prev);t.r=prev.r;t.c=prev.c;dead.push(t);S.tiles.splice(S.tiles.indexOf(t),1);prev=null}
-   else{[t.r,t.c]=cell(pos++);prev=t}}}
- return {merged,dead}}
-function move(d){
- if(tour!==null)return tourMove(d);if(D.mode==='learn'){toast('Drag one tile onto its match');return}
- if(S.over||aim||!$('over').hidden)return;
- const n=S.n,before=S.tiles.map(t=>t.r+','+t.c).join(),was=JSON.stringify((({hist,pow,got,time,played,used,counted,...k})=>k)(S));
- const {merged,dead}=slide(d);
- if(!dead.length&&before===S.tiles.map(t=>t.r+','+t.c).join())return;
- S.hist.push(was);if(S.hist.length>12)S.hist.shift();
- S.moves++;if(d==='up')S.ups++;S.streak=merged.length?S.streak+1:0;
- let gain=0,sec=0,smashed=0;
- for(const t of merged){gain+=t.v;if(t.v>=16)sec+=t.v>=256?4:t.v>=64?2:1;
-  for(const o of S.tiles)if(!o.v&&!o.b&&Math.abs(o.r-t.r)+Math.abs(o.c-t.c)===1&&--o.hp<=0)smashed++}
- if(smashed){S.tiles=S.tiles.filter(t=>t.v||t.hp>0);if(D.mode==='meteors')S.cracked+=smashed;gain+=100*smashed;toast((D.mode==='boss'?'Rubble':'Meteor')+' smashed! +100')}
- S.score+=gain*mult();
- if(S.boss){const b=S.boss;b.age++;const d=merged.filter(t=>S.tiles.some(o=>o.b&&Math.abs(o.r-t.r)+Math.abs(o.c-t.c)===1)).reduce((a,t)=>a+lv(t.v),0);if(d)hurt(d)}
- else if(D.mode==='boss'&&--S.next<=0){land();toast(`Boss ${S.round} lands!`);beep(60,.5,'sawtooth')}
- if(D.mode==='rush'){S.time=Math.min(90,S.time+sec);if(!running){running=true;last=performance.now()}}
- spawn();if(S.boss&&S.boss.age&&S.boss.age%chunk()===0)rubble();
- if(D.mode==='meteors'&&S.moves%12===0&&S.tiles.filter(t=>!t.v).length<3&&empties().length>1){spawn(0);beep(70,.3,'sawtooth')}
- if(merged.length)beep(180*2**(Math.max(...merged.map(t=>lv(t.v)))/5));
- // rewards and challenges
- const top=Math.max(...S.tiles.map(t=>t.v));
- if(top>S.got){S.got=top;if(D.mode!=='daily'){const p=['zap','swap','undo'][lv(top)%3];S.pow[p]++;toast(`${W[lv(top)][0]}! You earned a${p==='undo'?'n':''} ${p}`)}}
- if(lv(top)+1>D.seen){D.seen=lv(top)+1;lists()}
- if(merged.length>=3)win('triple');if(S.streak>=10)win('streak');
- if(top>=128&&S.moves<=80)win('fast');if(top>=256&&!S.ups)win('noup');
- if(new Set(S.tiles.filter(t=>t.v>1).map(t=>t.v)).size>=8)win('eight');
- if(top>=512&&!S.used)win('pure');if(S.cracked>=5)win('rocks');
- if(D.mode==='daily'&&S.score>=3000)win('daily');if(top>=2048)win('sun');
- tally();draw(merged,dead);check(top);save()}
-const stuck=()=>!empties().length&&!S.tiles.some(t=>t.v&&[[0,1],[1,0]].some(([r,c])=>{const o=at(t.r+r,t.c+c);return o&&o.v&&(o.v===t.v||o.w||t.w)}));
-function panel(title,text,btns){const o=$('over');o.hidden=false;o.innerHTML=`<strong>${title}</strong><span>${text}</span><div>${btns.map((b,i)=>`<button class="${i?'':'go'}">${b[0]}</button>`).join('')}</div>`;
- o.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{o.hidden=true;btns[i][1]()})}
-function check(top=0){
- $('over').hidden=true;if(D.mode==='learn')return;
- const score=D.mode==='boss'?`Score ${S.score.toLocaleString()}, bosses beaten: ${S.round-(S.boss?1:0)}`:`Score ${S.score.toLocaleString()} in ${S.moves} moves`;
- if(D.mode==='rush'&&S.time<=0){S.over=true;running=false;panel("Time's up",score,[['Play again',fresh]]);return}
- if(top>=2048&&!S.won){S.won=true;running=false;panel('You made a Sun!',score,[['Keep going',()=>hud()],['New game',fresh]]);return}
- if(stuck()){running=false;const b=[['New game',fresh]];
-  if(S.pow.undo&&S.hist.length)b.push(['Undo',undo]);if(S.pow.zap)b.push(['Zap a tile',()=>setAim('zap')]);
-  panel('No moves left',score,b);beep(110,.5)}}
-function undo(){if(!S.pow.undo||!S.hist.length)return;const h=JSON.parse(S.hist.pop()),id=S.id;Object.assign(S,h);S.id=id;S.over=false;S.pow.undo--;S.used++;setAim(null);$('tiles').innerHTML='';draw();check();save()}
-function setAim(a){aim=a;first=null;$('board').classList.toggle('aim',!!a);for(const p of ['zap','swap'])$(p).setAttribute('aria-pressed',a===p);document.querySelectorAll('.pick').forEach(e=>e.classList.remove('pick'));if(S)clock()}
-function tap(x,y){const b=$('grid').getBoundingClientRect(),t=at(Math.floor((y-b.top)/b.height*S.n),Math.floor((x-b.left)/b.width*S.n));if(!t)return;
- if(aim==='zap'){snap();if(t.b)hurt(10);else S.tiles.splice(S.tiles.indexOf(t),1);if(!S.tiles.some(t=>t.v>1))spawn();S.pow.zap--;beep(620,.2,'square')}
- else{if(!t.v){toast('Rocks are too heavy to swap');return}
-  if(!first){first=t;$('t'+t.id).classList.add('pick');clock();return}
-  if(first===t){setAim('swap');return}
-  snap();const f=first;[f.r,f.c,t.r,t.c]=[t.r,t.c,f.r,f.c];S.pow.swap--;beep(440,.2)}
- S.used++;setAim(null);draw();check();save()}
-
-// ---------- controls
-$('mode').innerHTML=Object.entries(M).map(([k,m])=>`<option value="${k}">${m[0]}</option>`).join('');
-$('mode').onchange=e=>{const m=e.target.value;e.target.blur();if(m!==D.mode){save();open(m)}};
-$('new').onclick=()=>{if(S.moves>15&&!S.over&&$('over').hidden){running=false;panel('Start over?','This game will be lost.',[['Keep playing',()=>hud()],['New game',fresh]])}else fresh()};
-$('undo').onclick=undo;
-$('hint').onclick=()=>{const p=pair();if(p&&$('over').hidden){unmark();first=null;mark(p);setTimeout(unmark,2500)}};
-$('how').onclick=tourStart;
-$('tskip').onclick=()=>tour===Q.length-1?pickSound(false):tourEnd(D.mode);
-$('tback').onclick=()=>step(tour-1);
-$('tgo').onclick=()=>{if(todo.length)tourMove(todo[0]);else if(tour<Q.length-1)step(tour+1);else pickSound(true)};
-for(const p of ['zap','swap'])$(p).onclick=()=>{if($('over').hidden||stuck()){$('over').hidden=true;setAim(aim===p?null:p);if(!aim)check()}};
-const menu=(o,title='Paused')=>{$('menu').hidden=!o;running=false;if(o){$('menuh').textContent=title;$('resume').textContent=title==='Paused'?'Resume':'Keep playing';$('menup').textContent=title==='Paused'?`${Object.keys(D.goals).length} of ${G.length} challenges done`:`Your ${M[D.mode][0]} game is waiting. Score: ${S.score.toLocaleString()}`;lists();$('resume').focus()}else $('board').focus({preventScroll:true});hud();save()};
-const sheet=id=>{running=false;for(const s of ['menu','help','news','look'])$(s).hidden=s!==id;if(id)$(id).scrollTop=0;hud();save()};
-const sheetOpen=()=>['menu','help','news','look'].some(s=>!$(s).hidden);
-const helpOpen=()=>{sheet('help');$('helpx').focus()};
-$('helpb').onclick=$('help2').onclick=helpOpen;$('helpx').onclick=$('newsx').onclick=()=>{sheet(null);$('board').focus({preventScroll:true})};
-$('showtour').onclick=()=>{sheet(null);tourStart()};
-// ---- updates: version.js holds the version number and notes
-const VER=APP.version,li=a=>a.map(t=>`<li>${t}</li>`).join(''),since=(notes,v)=>{const i=notes.findIndex(n=>n.version===v);return notes.slice(0,i<0?1:Math.max(1,i)).flatMap(n=>n.items)};
-$('ver').textContent='Version '+VER;$('log').innerHTML=APP.notes.map(n=>`<b>Version ${n.version}, ${n.date}</b><ul>${li(n.items)}</ul>`).join('');
-let ready=null,wanted=false,reg=null;
-function news(text,items,update){$('newsv').textContent=text;$('newsl').innerHTML='';for(const t of items){const l=document.createElement('li');l.textContent=t;$('newsl').append(l)}
- $('updnow').hidden=!update;$('newsx').textContent=update?'Not now':'Play';$('fresh').hidden=true;sheet('news');(update?$('updnow'):$('newsx')).focus()}
-function whatsNew(){const old=D.ver;D.ver=VER;save();if(old&&old!==VER)news(`You now have version ${VER}. Your games and scores are safe.`,since(APP.notes,old))}
-// a new version waits here until the player says yes
-function found(w){const c=new MessageChannel();c.port1.onmessage=e=>{const app=e.data;if(app.version===VER){w.postMessage('update');return}ready={w,app};$('fresh').hidden=false};w.postMessage('about',[c.port2])}
-$('see').onclick=()=>news(`Version ${ready.app.version} is ready. Your games and scores stay just as they are.`,since(ready.app.notes,VER),true);
-$('later').onclick=()=>{$('fresh').hidden=true};
-$('updnow').onclick=()=>{wanted=true;D.ver=ready.app.version;save();ready.w.postMessage('update')};
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wanted){wanted=false;location.reload()}});
- navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;
-  if(r.waiting&&navigator.serviceWorker.controller)found(r.waiting);
-  r.addEventListener('updatefound',()=>{const w=r.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)found(w)})})}).catch(()=>{});
- const look=()=>{if(!document.hidden)reg?.update().catch(()=>{})};document.addEventListener('visibilitychange',look);setInterval(look,30*60*1000)}
-let ask=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});addEventListener('appinstalled',()=>{$('install').hidden=true;toast('Installed')});
-$('install').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('install').hidden=true};
-$('pause').onclick=()=>menu(true);$('resume').onclick=()=>menu(false);
-$('speed').onclick=()=>{D.quick=!D.quick;pace();save()};
-const TABS={tabg:'goals',tabl:'life',tabs3:'stats'};for(const k in TABS)$(k).onclick=()=>{for(const j in TABS){$(TABS[j]).hidden=j!==k;$(j).setAttribute('aria-pressed',j===k)}};
-// ---- colors and text
-const THEMES={space:['Deep space','#07403f','#042b2c','#ff7a59'],nebula:['Nebula','#4a1a47','#2c0d2b','#ff9a5c'],mars:['Mars','#6b2414','#3f1208','#ffb43d'],ocean:['Ocean','#0b3c6b','#062443','#ffb84d'],moon:['Moonlight','#e6eae6','#2f4a4c','#b0361c'],dawn:['Daybreak','#ffd3b0','#5a2a35','#a32347']};
-const LOOK={color:'space',size:1,font:'play',hc:false};
-document.querySelector('[data-o=color]').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-v="${k}"><span class="sw" aria-hidden="true">${t.slice(1).map(c=>`<b style="background:${c}"></b>`).join('')}</span><span>${t[0]}</span></button>`).join('');
-$('eg').innerHTML=[2,64,2048].map((v,i)=>`<i>${art(lv(v))}<b style="color:${W[lv(v)][2]};--f:${[38,37,27][i]};--m:${i>1?1.08:9}">${v}</b></i>`).join('');
-function dress(){const R=document.documentElement,o=D.look={...LOOK,...D.look};if(!THEMES[o.color])o.color='space';R.dataset.c=o.color;R.dataset.z=o.size;R.dataset.f=o.font;R.classList.toggle('hc',!!o.hc);
- for(const g of document.querySelectorAll('[data-o]'))for(const b of g.children)b.setAttribute('aria-pressed',b.dataset.v===String(o[g.dataset.o]));$('hc').setAttribute('aria-pressed',!!o.hc);
- document.querySelector('meta[name=theme-color]').content=o.hc?'#000000':THEMES[o.color][1]}
-$('look').addEventListener('click',e=>{const b=e.target.closest('[data-o] button');if(!b)return;const k=b.parentNode.dataset.o;D.look[k]=k==='size'?+b.dataset.v:b.dataset.v;dress();save()});
-$('hc').onclick=()=>{D.look.hc=!D.look.hc;dress();save()};$('lookreset').onclick=()=>{D.look={};dress();save()};
-$('lookb').onclick=()=>{sheet('look');$('lookx').focus()};$('lookx').onclick=()=>{sheet(null);menu(true)};
-// ---- games brought over from the old Claude version arrive after the # in the address; only known fields and whole numbers get in
-function bring(){const m=location.hash.match(/^#from=([\w-]+)$/);if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
- try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),int=(v,hi=1e9)=>Math.min(hi,Math.max(0,Math.floor(+v)||0));
-  for(const k in M)if(d.best?.[k])D.best[k]=Math.max(D.best[k]||0,int(d.best[k]));
-  for(const g of G)if(d.goals?.[g[0]])D.goals[g[0]]=1;
-  D.seen=Math.max(D.seen,int(d.seen,W.length));if(d.toured===true)D.toured=true;
-  for(const k in M){const o=d.saves?.[k],n=M[k][1];if(!o||!Array.isArray(o.tiles)||D.saves[k]?.moves>0)continue;
-   const seen=new Set(),tiles=[];let id=1;
-   for(const t of o.tiles.slice(0,25)){const r=int(t.r),c=int(t.c),v=int(t.v,2**30);if(r>=n||c>=n||seen.has(r*n+c)||(v>1&&!Number.isInteger(Math.log2(v))))continue;seen.add(r*n+c);
-    const q={id:id++,v,r,c};if(v===1)q.w=1;if(!v){q.hp=int(t.hp,9)||1;if(t.b)q.b=1}tiles.push(q)}
-   const bs=o.boss&&tiles.filter(t=>t.b).length===4?{r:int(o.boss.r),c:int(o.boss.c),hp:int(o.boss.hp)||1,max:int(o.boss.max)||1,age:int(o.boss.age)}:null;
-   if(!tiles.some(t=>t.v>1)||(tiles.some(t=>t.b)&&!bs))continue;
-   D.saves[k]={n,tiles,id,score:int(o.score),moves:int(o.moves),streak:int(o.streak),ups:int(o.ups),used:int(o.used),cracked:int(o.cracked),got:int(o.got)||64,won:!!o.won,over:false,boss:bs,round:int(o.round),next:int(o.next),time:Math.min(90,+o.time||60),played:int(o.played),hist:[],day:int(o.day),rng:Math.floor(+o.rng)||1,pow:{undo:int(o.pow?.undo,99),zap:int(o.pow?.zap,99),swap:int(o.pow?.swap,99)}}}
-  if(M[d.mode])D.mode=d.mode;return true}catch(e){return false}}
-addEventListener('hashchange',()=>{if(location.hash.startsWith('#from=')){save();if(bring()){tour=null;$('hand').hidden=true;document.querySelector('main').classList.remove('touring');lists();open(D.mode);toast('Your games and scores are here')}}});
-const redFlash=()=>{const b=$('sound');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')};
-const snd=()=>$('sound').setAttribute('aria-pressed',D.sound);
-$('sound').onclick=()=>{D.sound=!D.sound;snd();if(D.sound)beep(440);else redFlash();save()};
-let p0=null;const B=$('board');
-B.addEventListener('pointerdown',e=>{if(e.target.closest('#over'))return;if(D.mode==='learn'&&tour===null){if(!drag){try{B.setPointerCapture(e.pointerId)}catch(_){}grab(e)}return}p0={x:e.clientX,y:e.clientY,id:e.pointerId};try{B.setPointerCapture(e.pointerId)}catch(_){}});
-B.addEventListener('pointermove',e=>{if(drag){pull(e);return}if(!p0||aim||p0.id!==e.pointerId)return;const x=e.clientX-p0.x,y=e.clientY-p0.y;if(Math.max(Math.abs(x),Math.abs(y))<22)return;p0=null;move(Math.abs(x)>Math.abs(y)?x>0?'right':'left':y>0?'down':'up')});
-B.addEventListener('pointerup',e=>{if(drag){if(drag.id===e.pointerId)drop(e);return}if(p0&&aim)tap(e.clientX,e.clientY);p0=null});B.addEventListener('pointercancel',()=>{p0=null;if(drag)drop()});
-addEventListener('keydown',e=>{if(sheetOpen()){if(e.key==='Escape')$('newsx').click();return}if(e.target.tagName==='SELECT')return;const d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'}[e.key];
- if(d&&!e.ctrlKey&&!e.metaKey){e.preventDefault();move(d)}else if(e.key==='Escape'&&aim){setAim(null);check()}});
-setInterval(()=>{const n=performance.now();if(running&&D.mode==='rush'){const s=Math.min(.5,(n-last)/1000);S.time-=s;S.played+=s;if(S.played>=180)win('rush');if(S.time<=0){S.time=0;setAim(null);hud();check();save()}else clock()}last=n},100);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&S){running=false;hud();save()}});
-const ro=new ResizeObserver(size);ro.observe(B);
-let up=false;const boot=d=>{if(up)return;up=true;load(d);const moved=bring();
- // the first time with stats: start them from the games already saved
- if(!D.stats){D.stats={};for(const k in M){const g=D.saves[k];if(g?.moves>0||D.best[k]){D.stats[k]={games:1,big:g?Math.max(0,...g.tiles.map(t=>t.v)):0};if(g)g.counted=1}}}
- dress();snd();pace();lists();open(M[D.mode]?D.mode:'classic');if(!D.toured){D.ver=VER;tourStart();return}
- whatsNew();if(moved)toast('Your games and scores are here');
- if(!sheetOpen()&&S.moves>0&&!S.over&&$('over').hidden)menu(true,'Welcome back')};
-boot();
-}</script></body></html>
+<div id="update" role="status"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div id="ktoast" role="status" aria-live="polite"></div><div id="say" class="sr" role="status" aria-live="assertive"></div>
+<script src="version.js"></script><script src="kit.js"></script><script src="game.js"></script></body></html>

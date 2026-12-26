@@ -1,9 +1,25 @@
-// The ONE file to change for every update: bump "version" and add a note at the TOP of the list.
-// Players see the newest notes when an update is ready, and the whole list under Help.
+// The ONE file to change for every update: raise "version" and add a note at the TOP of the list. "main" is the one line people see first.
+// People see the newest note when an update is ready, and the whole list under Help > What's new.
 self.APP = {
   id: 'stardust-2048',
-  version: '1.1.0',
+  name: 'Stardust 2048',
+  version: '1.2.0',
+  url: 'https://jimperry-panda2770.github.io/stardust-2048/',
+  // The address of the App Feedback script. It can only add feedback, never show it.
+  inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
+  // The page that lists all the apps. Credits links to it.
+  more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.2.0', date: 'December 26, 2026', main: 'A Fantastic theme, sharing, backups and star ratings.', items: [
+      'Fantastic, a new color theme with a rainbow stripe.',
+      'Send feedback or a star rating from the speech bubble at the top. No name or email needed.',
+      'Share the game with a link or a code to scan, and share your score when a game ends.',
+      'Save a backup of your games, scores and settings, and bring it back on any phone. Backup is on the pause screen.',
+      'Help has a search box and fits on one screen.',
+      'Any screen can read itself aloud.',
+      'Credits, with a link to all of our apps.',
+      'The update message now shows which version you have and which one is ready.'
+    ] },
     { version: '1.1.0', date: 'December 25, 2026', items: [
       'Colors and text: six color themes, four number sizes, four fonts and high contrast. Find it on the pause screen.',
       'The walkthrough can read itself aloud.',
