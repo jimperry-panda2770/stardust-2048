@@ -1,7 +1,8 @@
 // Keeps the game working without a signal, and holds an update back until the player says yes.
 importScripts('version.js');
 const PREFIX = APP.id + '-', CACHE = PREFIX + APP.version;
-const FILES = ['./', 'index.html', 'version.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fredoka.woff2'];
+const FILES = ['./', 'index.html', 'version.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fredoka.woff2',
+  'font-figtree.woff2', 'font-lexend.woff2', 'font-atkinson-400.woff2', 'font-atkinson-700.woff2'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))));

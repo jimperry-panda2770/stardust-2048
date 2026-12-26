@@ -1,6 +1,6 @@
 # Stardust 2048
 
-A free space puzzle for phones, tablets and computers. Swipe to merge matching worlds, from dust to a sun. Seven modes, challenges, wild stars, boss rounds and a hands-on walkthrough.
+A free space puzzle for phones, tablets and computers. Swipe to merge matching worlds, from dust to a sun. Seven modes, challenges, stats, color themes, large numbers, wild stars, boss rounds and a hands-on walkthrough.
 
 It installs to the home screen and works offline. There are no accounts, no ads and no tracking. Games, scores and settings are saved only on the player's own device.
 
@@ -20,6 +20,6 @@ If `version.js` is not changed, players keep the old copy.
 | `version.js` | Version number and what's-new notes |
 | `sw.js` | Offline play and updates |
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
-| `fredoka.woff2` | Font |
+| `fredoka.woff2`, `font-*.woff2` | Fonts |
 
-Font: Fredoka, used under the SIL Open Font License.
+Fonts: Fredoka, Figtree, Lexend and Atkinson Hyperlegible, used under the SIL Open Font License.
