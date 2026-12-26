@@ -3,7 +3,7 @@
 self.APP = {
   id: 'stardust-2048',
   name: 'Stardust 2048',
-  version: '1.4.0',
+  version: '1.5.0',
   url: 'https://jimperry-panda2770.github.io/stardust-2048/',
   // The address of the App Feedback script. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -12,6 +12,10 @@ self.APP = {
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.5.0', date: 'December 26, 2026', main: 'A clear message shows while a room connects.', items: [
+      'Starting or joining a room, sending feedback and checking for updates show a message until they’re finished.',
+      'A message covers the screen until it’s finished, so an extra tap can’t do anything by mistake. Then it tells you what happened.'
+    ] },
     { version: '1.4.0', date: 'December 26, 2026', main: 'Numbers are easier to read.', items: [
       'The Red world (64) and Ocean world (128) now have black numbers on brighter colors.',
       'The Asteroid (16) is a little darker, so its light number stands out.',

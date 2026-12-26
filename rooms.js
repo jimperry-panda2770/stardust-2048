@@ -57,7 +57,7 @@ const nameBox = () => `<label class="field">First name or nickname<input type="t
 const lastLevel = () => { const l = store.get('level'); return RG.levels[l] ? l : RG.easy; };
 function read(f) { const d = new FormData(f), name = String(d.get('name') ?? store.get('name') ?? '').replace(/[^\p{L}\p{M}\p{N} .'’-]/gu, '').replace(/\s+/g, ' ').trim().replace(/^[-'.\s]+/, '').slice(0, 20); return { name, level: d.get('level'), style: d.get('style'), hide: !!d.get('hide') }; }
 // Sends a form, and says plainly what went wrong if it doesn't work
-async function submit(f, msg, then) { const b = $('.main', f), t = b.textContent, e = $('.err', f); e.textContent = ''; b.disabled = true; b.textContent = 'Connecting…'; const r = await send(msg); if (!f.isConnected) return; b.disabled = false; b.textContent = t; if (r?.ok) then(r); else e.textContent = sorry(r); }
+async function submit(f, msg, then, said) { const e = $('.err', f); e.textContent = ''; Working.show('Connecting…'); const r = await send(msg); if (!f.isConnected) { Working.off(); return; } if (r?.ok) { then(r); if (said) Working.done(said); else Working.off(); } else { Working.off(); e.textContent = sorry(r); } }
 
 Object.assign(ACTIONS, {
   room: () => {
@@ -68,7 +68,7 @@ Object.assign(ACTIONS, {
   roomnew: () => {
     open('Start a room', `<form id="rf">${nameBox()}<fieldset class="seg"><legend>How would you like to play?</legend>${Object.entries(STYLES).map(([k, s], i) => `<label><input type="radio" name="style" value="${k}" ${i ? '' : 'checked'}><span>${s[0]}</span></label>`).join('')}</fieldset><p id="how" class="soft" aria-live="polite">${STYLES.together[1]}</p>${pick(lastLevel())}${hideBox(false, false)}<p class="err" role="alert"></p><button class="btn main" type="submit">Get a room code</button></form>`, 'Cancel');
     const f = $('#rf'); f.onchange = e => { if (e.target.name === 'style') { $('#how').textContent = STYLES[e.target.value][1]; $('#hide').hidden = e.target.value !== 'race'; } };
-    f.onsubmit = e => { e.preventDefault(); const v = read(f); if (!v.name) { $('.err', f).textContent = 'Type a name first.'; return; } if (v.style !== 'race') v.hide = false; submit(f, { act: 'start', ...v }, r => { store.set('name', v.name); store.set('level', v.level); enter(r, v.hide); RG.start(r.seed, v.level); chip(); ACTIONS.room(); }); };
+    f.onsubmit = e => { e.preventDefault(); const v = read(f); if (!v.name) { $('.err', f).textContent = 'Type a name first.'; return; } if (v.style !== 'race') v.hide = false; submit(f, { act: 'start', ...v }, r => { store.set('name', v.name); store.set('level', v.level); enter(r, v.hide); RG.start(r.seed, v.level); chip(); ACTIONS.room(); }, 'Your room is ready.'); };
   },
   roomjoin: b => {
     const c0 = typeof b === 'string' ? b : ''; open('Join a room', `<form id="rf"><label class="field">Room code<input type="text" id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Like DUCK42" value="${esc(c0)}"></label><p class="err" role="alert"></p><button class="btn main" type="submit">Next</button><p class="soft small">You’ll see what kind of room it is before you join.</p></form>`, 'Cancel');
@@ -79,9 +79,9 @@ Object.assign(ACTIONS, {
   roominvite: () => shareText(`Play ${APP.name} with me. Pick any ${RG.word} you like. The room code is ${R.code}.`, link()),
   roomset: () => {
     const mine = R.players.find(p => p.you)?.level || lastLevel(); open(R.style === 'race' ? `${RG.word[0].toUpperCase() + RG.word.slice(1)} and privacy` : `Change my ${RG.word}`, `<form id="rf">${pick(mine)}${hideBox(R.hide, R.style === 'race')}<p class="soft small">A different ${RG.word} starts the ${RG.noun} from the beginning.</p><p class="err" role="alert"></p><button class="btn main" type="submit">Save</button></form>`, 'Cancel');
-    const f = $('#rf'); f.onsubmit = e => { e.preventDefault(); const v = read(f), moved = v.level !== mine; submit(f, { act: 'enter', name: store.get('name'), level: v.level, hide: v.hide }, r => { const key = R.key, old = R; enter(r, v.hide); R.key = key; if (!moved) { R.playing = old.playing; } keep(); store.set('level', v.level); if (moved) { close(); RG.start(r.seed, v.level); chip(); } else ACTIONS.room(); }); };
+    const f = $('#rf'); f.onsubmit = e => { e.preventDefault(); const v = read(f), moved = v.level !== mine; submit(f, { act: 'enter', name: store.get('name'), level: v.level, hide: v.hide }, r => { const key = R.key, old = R; enter(r, v.hide); R.key = key; if (!moved) { R.playing = old.playing; } keep(); store.set('level', v.level); if (moved) { close(); RG.start(r.seed, v.level); chip(); } else ACTIONS.room(); }, 'Saved.'); };
   },
-  roomnext: async b => { b.disabled = true; b.textContent = 'Connecting…'; const r = await send({ act: 'next', key: R.key }); if (!r?.ok) { b.disabled = false; b.textContent = `Deal another ${RG.noun}`; toast(sorry(r)); return; } Object.assign(R, { rev: r.rev, round: r.round, seed: r.seed, players: r.players }); ACTIONS.roomgo(); },
+  roomnext: async b => { Working.show('Connecting…'); const r = await send({ act: 'next', key: R.key }); if (!r?.ok) { Working.fail(sorry(r)); return; } Object.assign(R, { rev: r.rev, round: r.round, seed: r.seed, players: r.players }); ACTIONS.roomgo(); Working.done(`Everyone in the room gets the new ${RG.noun}.`); },
   roomleave: () => { const mine = !!R.key; open(mine ? 'Close the room?' : 'Leave the room?', `<p>${mine ? 'Everyone keeps what they’re playing, but the code stops working.' : 'You can finish what you’re playing. Nobody gets a message that you left.'}</p>${btn('roomout', mine ? 'Close the room' : 'Leave the room', true)}`, 'Stay'); },
   roomout: () => { send({ act: 'shut', key: R.key || undefined }); R = null; keep(); clearTimeout(timer); close(); chip(); RG.changed?.(); toast('You’re back to playing on your own.'); }
 });

@@ -1,5 +1,5 @@
 /* Looks for the shared parts in kit.js. The game's own colors are passed in here. */
-#sheet, #update, #ktoast { --p: var(--deep); --i: var(--ink); --s: var(--soft); --r: var(--line); --e: var(--soft); --go: var(--hot); --on: var(--onhot); --k: var(--sun); --onk: var(--onsun); font: 400 1rem/1.4 var(--font), "Trebuchet MS", sans-serif; }
+#sheet, #update, #ktoast, dialog.working { --p: var(--deep); --i: var(--ink); --s: var(--soft); --r: var(--line); --e: var(--soft); --go: var(--hot); --on: var(--onhot); --k: var(--sun); --onk: var(--onsun); font: 400 1rem/1.4 var(--font), "Trebuchet MS", sans-serif; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #sheet { width: min(100%, 34rem); max-width: none; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 20px 20px 0 0; background: var(--p); color: var(--i); overflow: hidden; user-select: text; text-align: left; }
 #sheet[open] { display: flex; flex-direction: column; } #sheet::backdrop { background: #000a; } @media (min-width: 36rem) { #sheet { margin: auto; border-radius: 20px; } }
