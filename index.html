@@ -5,7 +5,7 @@
 <meta name="description" content="Stardust 2048 is a free space puzzle. Swipe to merge matching worlds, from dust to a sun.">
 <meta name="theme-color" content="#07403f">
 <meta property="og:type" content="website"><meta property="og:title" content="Stardust 2048"><meta property="og:description" content="Swipe to merge matching worlds, from dust to a sun."><meta property="og:url" content="https://jimperry-panda2770.github.io/stardust-2048/"><meta property="og:image" content="https://jimperry-panda2770.github.io/stardust-2048/icon-512.png">
-<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="rooms.css">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -40,7 +40,7 @@ h1,h2,p{margin:0}h2{font-size:23px;font-weight:600;line-height:1.1}
 </style></head><body><div id="sky"><svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="160" cy="130" r="128" fill="var(--s1)"/><circle cx="160" cy="130" r="98" fill="var(--s2)"/><circle cx="160" cy="130" r="68" fill="var(--s3)"/><g fill="var(--soft)"><circle cx="20" cy="150" r="2"/><circle cx="60" cy="240" r="2.5"/><circle cx="8" cy="215" r="1.5"/><circle cx="130" cy="262" r="1.5"/></g></svg></div><main>
 <style>
 #sky{position:absolute;inset:0 0 auto;height:260px;overflow:hidden;pointer-events:none}#sky svg{position:absolute;top:-90px;right:max(-110px,calc(50% - 360px));width:300px}
-header,#bar{position:relative;display:flex;gap:8px;align-items:center}
+header h1.inroom{line-height:0}header,#bar{position:relative;display:flex;gap:8px;align-items:center}
 h1{flex:1;font-size:clamp(19px,5.7vw,32px);font-weight:700;line-height:1;white-space:nowrap}
 .ico{width:46px;height:46px;background:var(--deep);display:grid;place-items:center;padding:0;flex:none}.ico svg{width:26px;height:26px}
 #sound[aria-pressed=true]{background:var(--sun);color:var(--onsun)}#sound[aria-pressed=true] .off{display:none}
@@ -110,8 +110,9 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{back
 .sheet>div{max-width:500px;min-height:100%;margin:auto;padding:12px 16px 12px;display:flex;flex-direction:column;gap:9px}
 #foot{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:auto}#foot button{background:var(--deep);min-height:46px;padding:4px;line-height:1.1;font-size:15px}.top{gap:8px;display:flex;justify-content:space-between;align-items:center}.top h2{font-size:clamp(20px,6vw,30px);font-weight:700;white-space:nowrap}.top .go{padding:0 18px;white-space:nowrap}
 .go{background:var(--hot);color:var(--onhot);font-weight:600;padding:0 22px}
-#foot button{grid-column:span 3}#foot button:nth-child(1){grid-column:span 5}#foot button:nth-child(3){grid-column:span 4}.rd{margin-left:auto}#pause{position:relative}#pause.dot::after{content:"";position:absolute;top:5px;right:5px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid #fff}
+#foot button{grid-column:span 3}#foot button:nth-child(1){grid-column:span 5}#foot button:nth-child(3){grid-column:span 4}#foot #friends{grid-column:1/-1}.rd{margin-left:auto}#pause{position:relative}#pause.dot::after{content:"";position:absolute;top:5px;right:5px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid #fff}
 @media (max-width:374px){.ico{width:40px}header,#bar{gap:5px}h1{font-size:21px}}
+@media(max-height:690px){#goals li{line-height:1.03}#goals small{font-size:12px}#menu>div{gap:6px;padding-block:8px}#menu #menup{display:none}#foot{gap:6px}#foot button{min-height:44px}}
 #menup{color:var(--soft);margin:-4px 0 0}#stats{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#stats th,#stats td{padding:0 4px;height:46px;text-align:right;border-bottom:2px solid var(--line);font-weight:500}#stats th:first-child{text-align:left}#stats thead th{height:34px;color:var(--soft);font-size:14px}#stats tbody th{font-weight:600}#stats svg{width:30px;vertical-align:middle;margin-right:6px;overflow:visible}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--deep);padding:4px;border-radius:18px}
 #tabs button{background:none}#tabs button[aria-pressed=true]{background:var(--ink);color:var(--onink);font-weight:600}
@@ -126,7 +127,7 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{back
 </style>
 <div id="menu" class="sheet" role="dialog" aria-label="Paused" hidden><div><div class="top"><h2 id="menuh">Paused</h2><button id="resume" class="go">Resume</button></div><p id="menup"></p><button id="newb" class="go" data-do="news" hidden>An update is ready</button>
 <div id="tabs"><button id="tabg" aria-pressed="true">Challenges</button><button id="tabl" aria-pressed="false">Worlds</button><button id="tabs3" aria-pressed="false">Stats</button></div>
-<ul id="goals"></ul><div id="life" hidden></div><table id="stats" hidden></table><div id="foot"><button id="lookb">Colors and text</button><button id="help2">Help</button><button id="speed"></button><button data-do="feedback">Feedback</button><button data-do="share">Share</button><button data-do="backup">Backup</button><button data-do="credits">Credits</button></div></div></div>
+<ul id="goals"></ul><div id="life" hidden></div><table id="stats" hidden></table><div id="foot"><button id="lookb">Colors and text</button><button id="help2">Help</button><button id="speed"></button><button data-do="room" id="friends">Play with friends</button><button data-do="feedback">Feedback</button><button data-do="share">Share</button><button data-do="backup">Backup</button><button data-do="credits">Credits</button></div></div></div>
 <style>
 details{background:var(--deep);border-radius:14px}summary{min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:600;border-radius:14px}summary::-webkit-details-marker{display:none}
 summary::after{content:"";width:9px;height:9px;border:solid var(--sun);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px)}details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -147,4 +148,4 @@ summary::after{content:"";width:9px;height:9px;border:solid var(--sun);border-wi
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="cp"><circle cx="50" cy="50" r="42"/></clipPath></svg>
 </main>
 <div id="update" role="status"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div id="ktoast" role="status" aria-live="polite"></div><div id="say" class="sr" role="status" aria-live="assertive"></div>
-<script src="version.js"></script><script src="kit.js"></script><script src="game.js"></script></body></html>
+<script src="version.js"></script><script src="kit.js"></script><script src="game.js"></script><script src="qrcode.js"></script><script src="rooms.js"></script></body></html>

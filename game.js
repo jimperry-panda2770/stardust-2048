@@ -32,7 +32,9 @@ const M={
  boss:['Boss rounds',5,'Merge beside the giant asteroid to hurt it. Bigger merges hit harder. Beat it before its rubble fills the board.'],
  rush:['Rush',4,'60 seconds on the clock. Merging 16 or higher wins time back.'],
  daily:['Daily',4,'Everyone gets the same tiles today. No powers, just skill.'],
- big:['Big sky',5,'A roomy 5 by 5 board, for long games and black holes.']};
+ big:['Big sky',5,'A roomy 5 by 5 board, for long games and black holes.'],
+ friends:['Friends',4,'Everyone in the room gets the same tiles.']}; // only listed while it's in use
+const calmMode=()=>D.mode==='classic'||D.mode==='friends';
 const G=[
  ['triple','Triple play','Merge three pairs in one swipe'],
  ['streak','On a roll','Merge something 10 swipes in a row'],
@@ -57,7 +59,7 @@ const rnd=()=>{S.rng=(S.rng+0x6D2B79F5)|0;let t=Math.imul(S.rng^S.rng>>>15,1|S.r
 const at=(r,c)=>S.tiles.find(t=>t.r===r&&t.c===c);
 const empties=()=>{const a=[];for(let r=0;r<S.n;r++)for(let c=0;c<S.n;c++)if(!at(r,c))a.push([r,c]);return a};
 function spawn(v){const e=empties();if(!e.length)return;
- const w=v==null&&D.mode!=='classic'&&D.mode!=='learn'&&S.moves>=8&&!S.tiles.some(t=>t.w)&&rnd()<.05;if(w)v=1;const [r,c]=e[Math.floor(rnd()*e.length)];
+ const w=v==null&&!calmMode()&&D.mode!=='learn'&&S.moves>=8&&!S.tiles.some(t=>t.w)&&rnd()<.05;if(w)v=1;const [r,c]=e[Math.floor(rnd()*e.length)];
  const t={id:S.id++,v:v??(rnd()<.9?2:4),r,c};if(v===0)t.hp=2;if(w)t.w=1;S.tiles.push(t);return t}
 // boss: four blocked cells plus health; throws rubble as moves pass
 const chunk=()=>Math.max(6,11-S.round);
@@ -101,7 +103,7 @@ const Q=[
  ['One merge at a time','Swipe left. The 2s join, but the new 4 waits for the next swipe. Then swipe left again.','A tile can only merge once per swipe.',['left','left'],75,[[2,1,0],[2,1,1],[4,1,2]]],
  ['Keep your biggest cornered','Line up big worlds beside it, then swipe left three times and watch the chain.','That chain is how big scores happen.',['left','left','left'],35,[[64,3,0],[32,3,1],[16,3,2],[16,3,3]]],
  ['When the board fills up','No room and no matches ends the game, but Undo, Zap or Swap can save you.','',[],0,[2,8,4,16,32,4,64,2,8,128,2,32,4,16,8,2].map((v,i)=>[v,i>>2,i%4])],
- ['Do you want sound?','Merges chime and falling rocks rumble. The music note at the top changes it any time.','',[],0,[[2048,1,1],[1024,1,2],[512,2,1],[256,2,2]]]];
+ ['Do you want sound?','Merges chime and falling rocks rumble. The music note at the top changes it any time. To play with friends, tap Pause. It’s up to you.','',[],0,[[2048,1,1],[1024,1,2],[512,2,1],[256,2,2]]]];
 const ARROW={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
 function step(i){tour=i;const q=Q[i];todo=[...q[3]];S={n:4,id:100,rng:7,moves:0,tiles:q[5].map(([v,r,c],k)=>({id:k+1,v,r,c}))};
  document.querySelector('main').classList.add('touring');document.querySelector('main').classList.remove('learn');
@@ -124,10 +126,10 @@ function tourEnd(m){hush();reading=false;$('aloud').setAttribute('aria-pressed',
 function fresh(){
  const daily=D.mode==='daily';
  S={n:M[D.mode][1],tiles:[],id:1,score:0,moves:0,streak:0,ups:0,used:0,cracked:0,got:64,won:false,over:false,boss:null,round:0,next:0,time:60,played:0,hist:[],day:today(),
-  rng:daily?today():Math.floor(Math.random()*2**31),pow:daily?{undo:0,zap:0,swap:0}:{undo:3,zap:1,swap:1}};
+  rng:daily?today():D.mode==='friends'&&D.room?D.room.seed:Math.floor(Math.random()*2**31),pow:daily?{undo:0,zap:0,swap:0}:{undo:3,zap:1,swap:1}};
  spawn();spawn();if(D.mode==='boss')land();if(D.mode==='learn'){for(let i=0;i<4;i++)spawn();ensure()}start()}
 function start(){running=false;setAim(null);$('tiles').innerHTML='';board();draw();check();save()}
-function open(mode){D.mode=mode;const s=D.saves[mode];if(s&&!(mode==='daily'&&s.day!==today())){S=s;start()}else fresh()}
+function open(mode){if(mode!=='friends'&&self.ROOM&&!ROOM.on){delete D.room;delete D.saves.friends}D.mode=mode;const s=D.saves[mode];if(s&&!(mode==='daily'&&s.day!==today())){S=s;start()}else fresh()}
 
 // ---------- drawing
 function board(){const b=$('board');b.style.setProperty('--n',S.n);size();
@@ -155,13 +157,13 @@ function draw(merged=[],dead=[]){
   for(const t of S.tiles){const el=$('t'+t.id);if(!el)continue;look(el,t);
    if(merged.includes(t)){el.className='t';void el.offsetWidth;el.className='t pop'}}},ms());
  hud()}
-const mult=()=>D.mode==='classic'?1:S.streak>=10?3:S.streak>=5?2:1;
+const mult=()=>calmMode()?1:S.streak>=10?3:S.streak>=5?2:1;
 function hud(){
  if(tour!==null)return;document.querySelector('main').classList.toggle('learn',D.mode==='learn');
  $('score').textContent=S.score.toLocaleString();
  D.best[D.mode]=Math.max(D.best[D.mode]||0,S.score);$('best').textContent=D.best[D.mode].toLocaleString();
- $('mode').value=D.mode;
- $('rule').textContent=M[D.mode][2];
+ modes();$('mode').value=D.mode;
+ $('rule').textContent=M[D.mode][2]+(D.mode==='friends'&&D.room?` Your goal: ${W[lv(D.room.goal)][0]}, at ${D.room.goal}.`:'');
  $('streak').innerHTML=S.streak>1?`Streak ${S.streak}${mult()>1?` <b>x${mult()}</b>`:''}`:'';
  for(const p of ['undo','zap','swap']){const b=$(p);b.querySelector('small').textContent=S.pow[p]+' left';b.disabled=!S.pow[p]||(p==='undo'&&!S.hist.length)}clock()}
 function clock(){if(tour!==null)return;const m=S.moves,i=$('info');let s;
@@ -176,10 +178,11 @@ function lists(){
  $('life').innerHTML=W.map((w,i)=>`<div class="${i<D.seen?'':'no'}">${art(i)}<b>${2**(i+1)}</b>${i<D.seen?w[0]:'Not yet'}</div>`).join('');
  $('goals').innerHTML=G.map(g=>{const y=D.goals[g[0]];return `<li class="${y?'yes':''}"><svg viewBox="0 0 32 32" role="img" aria-label="${y?'Done':'Not done'}"><circle cx="16" cy="16" r="13" fill="${y?'var(--sun)':'none'}" stroke="${y?'var(--sun)':'var(--soft)'}" stroke-width="2.5"/>${y?'<path d="M10 16l4 5 8-10" fill="none" stroke="var(--onsun)" stroke-width="3.5"/>':''}</svg><span>${g[1]}<small>${g[2]}</small></span></li>`}).join('');
  stats()}
+let listed='';function modes(){const l=Object.keys(M).filter(k=>k!=='friends'||D.room||D.mode==='friends');if(l.join()!==listed){listed=l.join();$('mode').innerHTML=l.map(k=>`<option value="${k}">${M[k][0]}</option>`).join('')}}
 let toastT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 // games are counted from their first move
 function tally(){const st=(D.stats??={})[D.mode]??={games:0,big:0};if(!S.counted){S.counted=1;st.games++}st.big=Math.max(st.big,...S.tiles.map(t=>t.v))}
-function stats(){$('stats').innerHTML='<thead><tr><th>Mode</th><th>Games</th><th>Best</th><th>Top world</th></tr></thead><tbody>'+Object.keys(M).map(k=>{const s=D.stats?.[k],b=s?.big>1?s.big:0;return `<tr><th>${M[k][0]}</th><td>${s?.games||0}</td><td>${(D.best[k]||0).toLocaleString()}</td><td>${b?art(lv(b))+b:'None yet'}</td></tr>`}).join('')+'</tbody>'}
+function stats(){$('stats').innerHTML='<thead><tr><th>Mode</th><th>Games</th><th>Best</th><th>Top world</th></tr></thead><tbody>'+Object.keys(M).filter(k=>k!=='friends').map(k=>{const s=D.stats?.[k],b=s?.big>1?s.big:0;return `<tr><th>${M[k][0]}</th><td>${s?.games||0}</td><td>${(D.best[k]||0).toLocaleString()}</td><td>${b?art(lv(b))+b:'None yet'}</td></tr>`}).join('')+'</tbody>'}
 function win(id){if(D.goals[id])return;D.goals[id]=1;toast('Challenge done: '+G.find(g=>g[0]===id)[1]);lists()}
 
 // ---------- sound (off until switched on)
@@ -225,6 +228,7 @@ function move(d){
  if(new Set(S.tiles.filter(t=>t.v>1).map(t=>t.v)).size>=8)win('eight');
  if(top>=512&&!S.used)win('pure');if(S.cracked>=5)win('rocks');
  if(D.mode==='daily'&&S.score>=3000)win('daily');if(top>=2048)win('sun');
+ if(D.mode==='friends'&&D.room){D.room.pct=Math.max(D.room.pct||0,Math.min(100,Math.floor(100*Math.log2(top)/Math.log2(D.room.goal))));if(top>=D.room.goal&&!D.room.done){D.room.done=1;self.ROOM?.poke()}}
  tally();draw(merged,dead);check(top);save()}
 function brag(){const t=Math.max(...S.tiles.map(t=>t.v)),b=S.score>=(D.best[D.mode]||0)&&S.score>0;shareText(`I scored ${S.score.toLocaleString()} in Stardust 2048${D.mode==='classic'?'':', '+M[D.mode][0]+' mode'}, and reached ${t}.${b?' My best yet!':''}`);if($('over').hidden)check()}
 const stuck=()=>!empties().length&&!S.tiles.some(t=>t.v&&[[0,1],[1,0]].some(([r,c])=>{const o=at(t.r+r,t.c+c);return o&&o.v&&(o.v===t.v||o.w||t.w)}));
@@ -234,10 +238,11 @@ function check(top=0){
  $('over').hidden=true;if(D.mode==='learn')return;
  const score=D.mode==='boss'?`Score ${S.score.toLocaleString()}, bosses beaten: ${S.round-(S.boss?1:0)}`:`Score ${S.score.toLocaleString()} in ${S.moves} moves`;
  if(D.mode==='rush'&&S.time<=0){S.over=true;running=false;panel("Time's up",score,[['Play again',fresh],['Share',brag]]);return}
+ if(D.mode==='friends'&&D.room&&top>=D.room.goal&&!S.won){S.won=true;running=false;panel(`You made ${lv(top)===6?'an':'a'} ${W[lv(top)][0]}!`,'That was your goal. Well done.',[['Keep going',()=>hud()],...(self.ROOM?.on?[['See the room',()=>{hud();ACTIONS.room()}]]:[]),['Share',()=>{brag();S.won=false;check(top)}]]);return}
  if(top>=2048&&!S.won){S.won=true;running=false;panel('You made a Sun!',score,[['Keep going',()=>hud()],['New game',fresh],['Share',()=>{brag();S.won=false;check(2048)}]]);return}
  if(stuck()){running=false;const b=[['New game',fresh],['Share',brag]];
   if(S.pow.undo&&S.hist.length)b.push(['Undo',undo]);if(S.pow.zap)b.push(['Zap a tile',()=>setAim('zap')]);
-  panel('No moves left',score,b);beep(110,.5)}}
+  panel('No moves left',D.mode==='friends'?'That’s fine. Start over with the same tiles as often as you like.':score,b);beep(110,.5)}}
 function undo(){if(!S.pow.undo||!S.hist.length)return;const h=JSON.parse(S.hist.pop()),id=S.id;Object.assign(S,h);S.id=id;S.over=false;S.pow.undo--;S.used++;setAim(null);$('tiles').innerHTML='';draw();check();save()}
 function setAim(a){aim=a;first=null;$('board').classList.toggle('aim',!!a);for(const p of ['zap','swap'])$(p).setAttribute('aria-pressed',a===p);document.querySelectorAll('.pick').forEach(e=>e.classList.remove('pick'));if(S)clock()}
 function tap(x,y){const b=$('grid').getBoundingClientRect(),t=at(Math.floor((y-b.top)/b.height*S.n),Math.floor((x-b.left)/b.width*S.n));if(!t)return;
@@ -249,7 +254,7 @@ function tap(x,y){const b=$('grid').getBoundingClientRect(),t=at(Math.floor((y-b
  S.used++;setAim(null);draw();check();save()}
 
 // ---------- controls
-$('mode').innerHTML=Object.entries(M).map(([k,m])=>`<option value="${k}">${m[0]}</option>`).join('');
+
 $('mode').onchange=e=>{const m=e.target.value;e.target.blur();if(m!==D.mode){save();open(m)}};
 $('new').onclick=()=>{if(S.moves>15&&!S.over&&$('over').hidden){running=false;panel('Start over?','This game will be lost.',[['Keep playing',()=>hud()],['New game',fresh]])}else fresh()};
 $('undo').onclick=undo;
@@ -332,16 +337,24 @@ if(voice)for(const s of ['menu','look'])$(s).querySelector('.top').lastElementCh
 const TOPICS=[
 ['The basics',['Swipe, and every tile slides that way until it hits something. Two matching worlds merge into the next one up.','One new tile arrives after each swipe. Make a Sun at 2048, then keep going.']],
 ['Game modes',['<b>Learn:</b> drag one tile onto its match. You can’t lose.','<b>Classic:</b> the original rules.','<b>Meteors:</b> a rock lands every 12 moves. Merge right beside it twice to smash it.','<b>Boss rounds:</b> merge beside the giant asteroid to hurt it. Bigger merges hit harder.','<b>Rush:</b> 60 seconds. Merging 16 or higher wins time back.','<b>Daily:</b> the same tiles for everyone that day, with no powers.','<b>Big sky:</b> a roomy 5 by 5 board.']],
-['Undo, Zap, Swap and wild stars',['Undo takes back a move. Zap removes a tile, or hits a boss for 10. Swap trades two tiles. You earn more by reaching new worlds from 128 up.','A rainbow wild star merges with any number and doubles it. Wild stars don’t appear in Learn or Classic.']],
-['Tips, score and streaks',['Pick a corner and keep your biggest tile there. Swipe mostly in the two directions that push toward it.','Line up big worlds beside it in order, so one merge sets off the next.','Each merge scores the number it makes. Outside Learn and Classic, merging on 5 swipes in a row doubles your score, and 10 in a row triples it.']],
+['Playing with friends',['It’s optional, and it’s on the pause screen. One person starts a room and shares its code, like DUCK42. Everyone gets the same tiles on their own device, with the original rules.','Pick your own goal: Moon at 32, Ocean world at 128, Ringed giant at 512 or Sun at 2048. You can change it any time by tapping the code at the top.','<b>Together</b> has no places or progress. The room only shows who has reached their goal.','<b>Friendly race</b> shows how far along everyone is and who gets there first. Check “Keep my progress private” and nobody sees yours.','If the board fills up, start over with the same tiles. Your best progress counts, and there’s no limit.','When the host deals another game, start it when you’re ready. Leave any time: nobody gets a message.']],
+['Undo, Zap, Swap and wild stars',['Undo takes back a move. Zap removes a tile, or hits a boss for 10. Swap trades two tiles. You earn more by reaching new worlds from 128 up.','A rainbow wild star merges with any number and doubles it. Wild stars don’t appear in Learn, Classic or Friends.']],
+['Tips, score and streaks',['Pick a corner and keep your biggest tile there. Swipe mostly in the two directions that push toward it.','Line up big worlds beside it in order, so one merge sets off the next.','Each merge scores the number it makes. Outside Learn, Classic and Friends, merging on 5 swipes in a row doubles your score, and 10 in a row triples it.']],
 ['The pause screen',['It lists your challenges, the worlds you’ve reached, and your games, best score and top world in each mode.','Colors and text has seven themes, four number sizes, four fonts and a high contrast look. Speed switches between calm and quick slides.']],
 ['Sound and reading aloud',['The music note turns sound on or off, and the game remembers your choice.','The speaker button on a screen reads it aloud in your phone’s own voice. Tap it again to stop. To change the voice or speed, use your phone’s text-to-speech settings.']],
-['Saving, backups and privacy',['Games, scores and challenges save by themselves on this device. There are no accounts, ads or tracking.','Clearing your browser’s data erases them. Backup, on the pause screen, saves a file you can bring back on any phone.','If you send feedback, it includes your stars, your comment and the game’s version, but not your name or email.']],
+['Saving, backups and privacy',['Games, scores and challenges save by themselves on this device. There are no accounts, ads or tracking.','Playing with friends is optional. If you use a room, your name, level and progress go to the app’s private storage so the room can work, and your friends see them. If you keep your progress private, it isn’t sent at all. Rooms clear after about a day, and nothing about who won is kept.','Clearing your browser’s data erases them. Backup, on the pause screen, saves a file you can bring back on any phone.','If you send feedback, it includes your stars, your comment and the game’s version, but not your name or email.']],
 ['Installing and updates',['<button class="btn" type="button" data-do="install">Put it on your phone</button>','When there’s an update, a message says which version you have, which one is ready and the main change. In the middle of a game, a dot on the Pause button waits instead.','It installs only when you tap Update now, and your games stay put.']]];
 APP.invite='Try Stardust 2048. Swipe to merge matching worlds, from dust to a sun.';
-APP.thanks='With thanks to Gabriele Cirulli, who made the original 2048, and the makers of the Fredoka, Figtree, Lexend and Atkinson Hyperlegible fonts.';
+APP.thanks='With thanks to Gabriele Cirulli, who made the original 2048, the makers of the Fredoka, Figtree, Lexend and Atkinson Hyperlegible fonts, and Kazuhiko Arase for the code that draws room QR codes.';
 let touched=false;B.addEventListener('pointerdown',()=>touched=true);
 APP.busy=()=>touched||tour!==null||sheetOpen();
 APP.waiting=()=>{$('newb').hidden=false;$('pause').classList.add('dot');$('pause').setAttribute('aria-label','Pause. An update is ready')};
+// what the optional rooms need to know about this game
+self.RG={game:'stardust',noun:'game',word:'goal',easy:'128',ask:'Pick your goal',safe:'Your other games and scores stay just as you left them.',levels:{32:['Moon','32, nice and short'],128:['Ocean world','128, relaxed'],512:['Ringed giant','512, a good stretch'],2048:['Sun','2048, the full climb']},
+ free:()=>tour===null&&!!D.toured&&!sheetOpen()&&$('over').hidden,active:()=>D.mode==='friends',
+ start(seed,goal){sheet0();save();D.room={seed,goal:+goal,pct:0,done:0};D.mode='friends';fresh()},
+ back(){sheet0();if(D.room&&D.mode!=='friends'){save();open('friends')}},
+ changed(){if(!self.ROOM?.on&&D.mode!=='friends'){delete D.room;delete D.saves.friends}hud();save()},
+ progress:()=>({pct:D.room?.pct||0,done:!!D.room?.done})};
 startUpdates(lastVer);navigator.storage?.persist?.().catch(()=>{});
 }
