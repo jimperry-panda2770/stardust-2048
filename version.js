@@ -3,7 +3,7 @@
 self.APP = {
   id: 'stardust-2048',
   name: 'Stardust 2048',
-  version: '1.7.0',
+  version: '1.8.0',
   url: 'https://jimperry-panda2770.github.io/stardust-2048/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -11,7 +11,17 @@ self.APP = {
   rooms: 'https://script.google.com/macros/s/AKfycbxooPNQAr-S6WaeXrYqQezRkjRx44gpg6K7YKqqFYE4wNmQlAvtsazmpmdoW8B1iGic/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
+  // Words beside the box in Feedback that adds the screen, mode and settings.
+  contextLabel: 'Include what I was playing',
+  qr: 'qr.svg',
   notes: [
+    { version: '1.8.0', date: 'December 30, 2026', main: 'Your phone’s Back button works, and Feedback is easier to reach.', items: [
+      'Your phone’s Back button pauses the game, or closes what’s open. From the pause screen, press it twice to leave.',
+      'Menus and messages can be System, Light or Dark, under Colors and text. System matches your phone, so menus may look lighter or darker than before. The board keeps its own colors.',
+      'Feedback is on every screen, even the walkthrough and Colors and text. You can send another without starting over.',
+      'Feedback can say which screen, mode and settings you were using. You see it first, and can untick it.',
+      'Reading aloud uses only voices stored on your phone. If it has none, the button is hidden.'
+    ] },
     { version: '1.7.0', date: 'December 30, 2026', main: 'Vote on what comes next.', items: [
       'Vote on ideas, on the pause screen: give a thumbs up or a thumbs down to ideas for the game. You have only a few thumbs up, so pick the ones you want most.',
       'The same screen shows what’s planned and what’s already here. The list can change every Sunday.',

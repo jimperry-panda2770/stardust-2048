@@ -93,7 +93,7 @@ function shareText(text, url) { // the shared kit's own version always sends the
   const done = () => navigator.clipboard.writeText(text + ' ' + url).then(() => toast('Copied. Paste it into a message.'), () => toast(url)); if (navigator.share) navigator.share({ title: APP.name, text, url }).catch(e => { if (e.name !== 'AbortError') done(); }); else done();
 }
 // A room link waits until the walkthrough and any open screen are finished.
-let due = 0; function fromLink() { const m = /^#room=([A-Za-z]{3,8}\d\d)$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search); const c = m[1].toUpperCase(); clearInterval(due); if (R?.code === c) { ACTIONS.room(); return; } const go = () => { if (RG.free()) { clearInterval(due); ACTIONS.roomjoin(c); } }; due = setInterval(go, 400); go(); }
+let due = 0; function fromLink() { const m = /^#room=([A-Za-z]{3,8}\d\d)$/.exec(location.hash); if (!m) return; history.replaceState(history.state, '', location.pathname + location.search); const c = m[1].toUpperCase(); clearInterval(due); if (R?.code === c) { ACTIONS.room(); return; } const go = () => { if (RG.free()) { clearInterval(due); ACTIONS.roomjoin(c); } }; due = setInterval(go, 400); go(); }
 addEventListener('hashchange', fromLink); addEventListener('online', () => soon(50));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { calm = 0; soon(50); } });
 self.ROOM = { get on() { return !!R; }, get style() { return R?.style || ''; }, active, poke: () => soon(50) };

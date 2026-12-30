@@ -1,0 +1,30 @@
+/* The colors of the menus and pop-ups. They follow System, Light or Dark, while the board keeps its own theme.
+   The first color in each pair is for light, the second for dark. The shared kit gets its colors from here too. */
+.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working {
+  color-scheme: light dark;
+  --bg: light-dark(#e3f1ee, #07403f); --deep: light-dark(#fff, #042b2c); --line: light-dark(#bcd8d2, #0b5351); --ink: light-dark(#07302f, #fff4df); --onink: light-dark(#fff, #07302f); --soft: light-dark(#35595a, #b9dcd2);
+  --hot: light-dark(#a8371a, #ff7a59); --onhot: light-dark(#fff, #2c0c05); --sun: light-dark(#7a4a00, #ffd24a); --onsun: light-dark(#fff, #2f2300);
+  --kit-bg: var(--deep); --kit-ink: var(--ink); --kit-soft: var(--soft); --kit-line: var(--line); --kit-edge: var(--soft); --kit-main: var(--hot); --kit-on: var(--onhot); --kit-pick: var(--sun); --kit-onpick: var(--onsun); --kit-focus: var(--sun);
+  --kit-font: 400 1rem/1.4 var(--font), "Trebuchet MS", sans-serif; --kit-update: fixed;
+}
+.sheet { color: var(--ink); }
+[data-mode=light] :is(.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { color-scheme: light; }
+[data-mode=dark] :is(.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { color-scheme: dark; }
+[data-c=nebula] :is(.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { --bg: light-dark(#f7e6f4, #4a1a47); --deep: light-dark(#fff, #2c0d2b); --line: light-dark(#e0bfda, #6f376b); --ink: light-dark(#3a1138, #ffeef8); --onink: light-dark(#fff, #3a1138); --soft: light-dark(#6d4568, #e7c2df); --hot: light-dark(#9c3d10, #ff9a5c); }
+[data-c=mars] :is(.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { --bg: light-dark(#fbe6db, #6b2414); --deep: light-dark(#fff, #3f1208); --line: light-dark(#e9c3b0, #8f412e); --ink: light-dark(#45160a, #fff0e4); --onink: light-dark(#fff, #4a180c); --soft: light-dark(#74422f, #f3c8b4); --hot: light-dark(#9a3412, #ffb43d); --sun: light-dark(#7a4300, #ffe07a); }
+[data-c=ocean] :is(.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { --bg: light-dark(#e2eefa, #0b3c6b); --deep: light-dark(#fff, #062443); --line: light-dark(#bcd4ea, #1d5a94); --ink: light-dark(#062a4d, #eef8ff); --onink: light-dark(#fff, #062a4d); --soft: light-dark(#3a5a7a, #b8d7f0); --hot: light-dark(#94460a, #ffb84d); --sun: light-dark(#7a4a00, #ffe07a); }
+[data-c=moon] :is(.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { --bg: light-dark(#e6eae6, #1d2a2b); --deep: light-dark(#fff, #101a1b); --line: light-dark(#c5cfc9, #3c5254); --ink: light-dark(#16302f, #eef2ee); --onink: light-dark(#fff, #16302f); --soft: light-dark(#40595a, #bccbc8); --hot: light-dark(#b0361c, #ff9a7c); --sun: light-dark(#7d4a00, #ffd98a); }
+[data-c=dawn] :is(.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { --bg: light-dark(#ffd3b0, #3a1a22); --deep: light-dark(#fff3e8, #26101a); --line: light-dark(#eab58f, #6b3841); --ink: light-dark(#43151f, #ffeee2); --onink: light-dark(#fff, #43151f); --soft: light-dark(#6b3841, #e6c3bb); --hot: light-dark(#a32347, #ff9db0); --onhot: light-dark(#fff, #3a0a18); --sun: light-dark(#7f3500, #ffc58a); --onsun: light-dark(#fff, #3a1a00); }
+[data-c=fantastic] :is(.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { --bg: light-dark(#fbeefd, #3a0f49); --deep: light-dark(#fff, #1c0626); --line: light-dark(#e3c5ea, #6a3a7e); --ink: light-dark(#2d0334, #fff); --onink: light-dark(#fff, #2d0334); --soft: light-dark(#5f3a69, #ecd3f3); --hot: light-dark(#8b1a5c, #ffafc8); --onhot: light-dark(#fff, #2d0334); --sun: light-dark(#0b5c75, #74d7ee); --onsun: light-dark(#fff, #04222b); }
+.hc:root :is(.sheet, #ksheet, #kfeed, #leave, #backnote, #update, #ktoast, dialog.working) { --bg: light-dark(#fff, #000); --deep: light-dark(#fff, #000); --line: light-dark(#000, #fff); --ink: light-dark(#000, #fff); --onink: light-dark(#fff, #000); --soft: light-dark(#000, #fff); --hot: light-dark(#00308f, #ffe100); --onhot: light-dark(#fff, #000); --sun: light-dark(#00308f, #ffe100); --onsun: light-dark(#fff, #000); }
+/* The update message and short messages show over the pause screen too */
+#update { z-index: 16; }
+#ktoast, #backnote { z-index: 21; }
+/* On a short phone, Colors and text still fits without scrolling */
+@media (max-height: 740px) {
+  #look [data-o=color], #look [data-o=font] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #look [data-o=color] button, #look [data-o=font] button { padding-inline: 1px; font-size: 14px; }
+  #look .eg { --u: .5px; padding: 6px; }
+  #look .eg i { width: 50px; height: 50px; border-radius: 12px; }
+  #look .lab { margin-top: 2px; }
+}
