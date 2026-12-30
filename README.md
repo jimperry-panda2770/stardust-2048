@@ -18,7 +18,10 @@ If `version.js` is not changed, players keep the old copy.
 | --- | --- |
 | `index.html` | The screens and their looks |
 | `game.js` | Playing, saving and backups |
-| `kit.js`, `kit.css` | Parts shared with the other apps: help, feedback, updates, sharing, read aloud |
+| `kit.js`, `kit.css` | The shared kit from PWA-Template: help, feedback, updates, sharing, read aloud. The same in every app. Never change it here |
+| `back.js`, `back.css` | The phone's Back button. Part of the shared kit, never changed here |
+| `names.js` | The names from the shared kit that the game and rooms use |
+| `menus.css` | The colors of menus and pop-ups, in light and dark |
 | `rooms.js`, `rooms.css` | Optional rooms for playing with friends, shared with Huzzah Sudoku |
 | `qrcode.js` | QR Code Generator by Kazuhiko Arase, MIT license |
 | `version.js` | Version number, what's-new notes and web addresses |

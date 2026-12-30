@@ -5,7 +5,7 @@
 <meta name="description" content="Stardust 2048 is a free space puzzle. Swipe to merge matching worlds, from dust to a sun.">
 <meta name="theme-color" content="#07403f">
 <meta property="og:type" content="website"><meta property="og:title" content="Stardust 2048"><meta property="og:description" content="Swipe to merge matching worlds, from dust to a sun."><meta property="og:url" content="https://jimperry-panda2770.github.io/stardust-2048/"><meta property="og:image" content="https://jimperry-panda2770.github.io/stardust-2048/icon-512.png">
-<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="rooms.css">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="back.css"><link rel="stylesheet" href="rooms.css">
 <link rel="stylesheet" href="working.css"><link rel="stylesheet" href="vote.css">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -25,7 +25,7 @@
 :root[data-c=fantastic] body::before{content:"";position:fixed;inset:0 0 auto;height:8px;z-index:2;background:linear-gradient(90deg,#fff 0 9.09%,#ffafc8 0 18.18%,#74d7ee 0 27.27%,#613915 0 36.36%,#000 0 45.45%,#e40303 0 54.54%,#ff8c00 0 63.63%,#ffed00 0 72.72%,#008026 0 81.81%,#004dff 0 90.9%,#750787 0)}
 :root[data-c=fantastic] main,:root[data-c=fantastic] .sheet>div{padding-top:18px}
 :root.hc{color-scheme:dark;--bg:#000;--deep:#000;--board:#000;--cell:#2a2a2a;--line:#fff;--edge:#fff;--ink:#fff;--onink:#000;--soft:#fff;--hot:#ffe100;--onhot:#000;--sun:#ffe100;--onsun:#000;--ring:#ffe100;--cream:#fff;--s1:#000;--s2:#000;--s3:#000}
-.hc .ico,.hc .num,.hc #tools button,.hc #tourbar button,.hc #foot button,.hc details,.hc #tabs,.hc .opts button{box-shadow:inset 0 0 0 2px #fff}
+.hc button.ico,.hc .num,.hc #tools button,.hc #tourbar button,.hc #foot button,.hc #tabs,.hc .opts button{box-shadow:inset 0 0 0 2px var(--ink)}
 .hc .t b,.hc .eg b{color:#fff!important;text-shadow:-2px 0 #000,2px 0 #000,0 -2px #000,0 2px #000,-1.5px -1.5px #000,1.5px -1.5px #000,-1.5px 1.5px #000,1.5px 1.5px #000}
 :root[data-f=clean]{--font:Figtree}:root[data-f=clear]{--font:"Atkinson Hyperlegible"}:root[data-f=wide]{--font:Lexend;--w:.86}
 :root[data-f=wide] h1{font-size:clamp(20px,5.6vw,27px)}
@@ -38,12 +38,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border
 button:focus-visible,#board:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 h1,h2,p{margin:0}h2{font-size:23px;font-weight:600;line-height:1.1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><div id="sky"><svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="160" cy="130" r="128" fill="var(--s1)"/><circle cx="160" cy="130" r="98" fill="var(--s2)"/><circle cx="160" cy="130" r="68" fill="var(--s3)"/><g fill="var(--soft)"><circle cx="20" cy="150" r="2"/><circle cx="60" cy="240" r="2.5"/><circle cx="8" cy="215" r="1.5"/><circle cx="130" cy="262" r="1.5"/></g></svg></div><main>
+</style><link rel="stylesheet" href="menus.css"></head><body><div id="sky"><svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="160" cy="130" r="128" fill="var(--s1)"/><circle cx="160" cy="130" r="98" fill="var(--s2)"/><circle cx="160" cy="130" r="68" fill="var(--s3)"/><g fill="var(--soft)"><circle cx="20" cy="150" r="2"/><circle cx="60" cy="240" r="2.5"/><circle cx="8" cy="215" r="1.5"/><circle cx="130" cy="262" r="1.5"/></g></svg></div><main>
 <style>
 #sky{position:absolute;inset:0 0 auto;height:260px;overflow:hidden;pointer-events:none}#sky svg{position:absolute;top:-90px;right:max(-110px,calc(50% - 360px));width:300px}
 header h1.inroom{line-height:0}header,#bar{position:relative;display:flex;gap:8px;align-items:center}
 h1{flex:1;font-size:clamp(19px,5.7vw,32px);font-weight:700;line-height:1;white-space:nowrap}
-.ico{width:46px;height:46px;background:var(--deep);display:grid;place-items:center;padding:0;flex:none}.ico svg{width:26px;height:26px}
+button.ico{width:46px;height:46px;background:var(--deep);display:grid;place-items:center;padding:0;flex:none}button.ico svg{width:26px;height:26px}.sheet .ico .ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #sound[aria-pressed=true]{background:var(--sun);color:var(--onsun)}#sound[aria-pressed=true] .off{display:none}
 #sound.flash{animation:red .8s ease-out}@keyframes red{0%,45%{background:#ff2a2a;color:#fff;box-shadow:0 0 0 0 #ff2a2a}to{box-shadow:0 0 0 26px #ff2a2a00}}
 #bar{margin-top:10px;align-items:stretch}
@@ -112,7 +112,7 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{back
 #foot{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin-top:auto}#foot button{background:var(--deep);min-height:46px;padding:4px;line-height:1.1;font-size:15px}.top{gap:8px;display:flex;justify-content:space-between;align-items:center}.top h2{font-size:clamp(20px,6vw,30px);font-weight:700;white-space:nowrap}.top .go{padding:0 18px;white-space:nowrap}
 .go{background:var(--hot);color:var(--onhot);font-weight:600;padding:0 22px}
 #foot button{grid-column:span 3}#foot button:nth-child(1){grid-column:span 5}#foot button:nth-child(3){grid-column:span 4}#foot #friends,#foot #votes,#foot #ourapps{grid-column:span 4}.rd{margin-left:auto}#pause{position:relative}#pause.dot::after{content:"";position:absolute;top:5px;right:5px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid #fff}
-@media (max-width:374px){.ico{width:40px}header,#bar{gap:5px}h1{font-size:21px}}
+@media (max-width:374px){button.ico{width:40px}header,#bar{gap:5px}h1{font-size:21px}}
 @media(max-height:690px){#goals li{line-height:1.03}#goals small{font-size:12px}#menu>div{gap:6px;padding-block:8px}#menu #menup{display:none}#foot{gap:6px}#foot button{min-height:44px}}
 #menup{color:var(--soft);margin:-4px 0 0}#stats{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#stats th,#stats td{padding:0 4px;height:46px;text-align:right;border-bottom:2px solid var(--line);font-weight:500}#stats th:first-child{text-align:left}#stats thead th{height:34px;color:var(--soft);font-size:14px}#stats tbody th{font-weight:600}#stats svg{width:30px;vertical-align:middle;margin-right:6px;overflow:visible}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--deep);padding:4px;border-radius:18px}
@@ -130,23 +130,20 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{back
 <div id="tabs"><button id="tabg" aria-pressed="true">Challenges</button><button id="tabl" aria-pressed="false">Worlds</button><button id="tabs3" aria-pressed="false">Stats</button></div>
 <ul id="goals"></ul><div id="life" hidden></div><table id="stats" hidden></table><div id="foot"><button id="lookb">Colors and text</button><button id="help2">Help</button><button id="speed"></button><button data-do="room" id="friends">Play with friends</button><button data-do="vote" id="votes">Vote on ideas</button><button data-do="apps" id="ourapps">More of our apps</button><button data-do="feedback">Feedback</button><button data-do="share">Share</button><button data-do="backup">Backup</button><button data-do="credits">About</button></div></div></div>
 <style>
-details{background:var(--deep);border-radius:14px}summary{min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:600;border-radius:14px}summary::-webkit-details-marker{display:none}
-summary::after{content:"";width:9px;height:9px;border:solid var(--sun);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px)}details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-</style>
-<style>
 #look>div{gap:7px}.lab{font-weight:600;margin-top:5px}.opts{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}.opts.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.opts.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .opts button{background:var(--deep);min-height:46px;padding:5px 4px;font-size:15px;line-height:1.15;border:3px solid transparent}.opts button[aria-pressed=true]{border-color:var(--sun);font-weight:700}
 .opts button{position:relative}.opts button[aria-pressed=true]::after{content:"\2713";position:absolute;right:-3px;top:-7px;width:20px;height:20px;border-radius:50%;background:var(--sun);color:var(--onsun);font:700 13px/20px sans-serif;text-align:center}.opts .sw{display:flex;height:20px;border-radius:7px;overflow:hidden;margin:0 4px 4px;border:1px solid var(--soft)}.sw b{flex:1}
 .eg{display:flex;justify-content:center;gap:10px;background:var(--board);border-radius:16px;padding:8px;--u:.68px}.eg i{position:relative;width:68px;height:68px;border-radius:16px;background:var(--cell);display:grid;place-items:center;font-style:normal}.eg svg{position:absolute;inset:0;overflow:visible}.eg b{position:relative;line-height:1;font-weight:700;font-size:calc(var(--u)*var(--f)*min(var(--z),var(--m,9))*var(--w,1))}
 </style>
-<div id="look" class="sheet" role="dialog" aria-label="Colors and text" hidden><div><div class="top"><h2 style="font-size:25px">Colors and text</h2><button class="go" id="lookx">Done</button></div>
+<div id="look" class="sheet" role="dialog" aria-label="Colors and text" hidden><div><div class="top"><h2 style="font-size:clamp(18px,5vw,25px);white-space:normal;flex:1">Colors and text</h2><button class="go" id="lookx">Done</button></div>
 <div class="eg" id="eg" aria-hidden="true"></div>
-<div class="lab" id="l1">Colors</div><div class="opts c3" data-o="color" role="group" aria-labelledby="l1"></div>
+<div class="lab" id="l1">Theme</div><div class="opts c3" data-o="color" role="group" aria-labelledby="l1"></div>
+<div class="lab" id="l0">Menus and messages</div><div class="opts c3" data-o="mode" role="group" aria-labelledby="l0"></div>
 <div class="lab" id="l2">Number size</div><div class="opts c4" data-o="size" role="group" aria-labelledby="l2"><button data-v="0">Small</button><button data-v="1">Medium</button><button data-v="2">Large</button><button data-v="3">Extra</button></div>
 <div class="lab" id="l3">Font</div><div class="opts" data-o="font" role="group" aria-labelledby="l3"><button data-v="play" style="font-family:Fredoka">Playful</button><button data-v="clean" style="font-family:Figtree">Clean</button><button data-v="clear" style="font-family:'Atkinson Hyperlegible'">Easy to read</button><button data-v="wide" style="font-family:Lexend">Wide</button></div>
 <div class="opts" style="margin-top:5px"><button id="hc">High contrast</button><button id="lookreset">Original look</button></div></div></div>
 <div id="toast" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="cp"><circle cx="50" cy="50" r="42"/></clipPath></svg>
 </main>
-<div id="update" role="status"></div><dialog id="sheet" aria-labelledby="sheet-title"></dialog><div id="ktoast" role="status" aria-live="polite"></div><div id="say" class="sr" role="status" aria-live="assertive"></div>
-<script src="version.js"></script><script src="working.js"></script><script src="saves.js"></script><script src="kit.js"></script><script src="vote.js"></script><script src="game.js"></script><script src="qrcode.js"></script><script src="rooms.js"></script></body></html>
+<div id="update" role="status"></div><dialog id="ksheet" aria-labelledby="sheet-title"></dialog><div id="ktoast" role="status" aria-live="polite"></div>
+<script src="version.js"></script><script src="working.js"></script><script src="saves.js"></script><script src="back.js"></script><script src="kit.js"></script><script src="names.js"></script><script src="vote.js"></script><script src="game.js"></script><script src="qrcode.js"></script><script src="rooms.js"></script></body></html>
