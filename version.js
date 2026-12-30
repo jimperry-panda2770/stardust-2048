@@ -3,15 +3,20 @@
 self.APP = {
   id: 'stardust-2048',
   name: 'Stardust 2048',
-  version: '1.6.0',
+  version: '1.7.0',
   url: 'https://jimperry-panda2770.github.io/stardust-2048/',
-  // The address of the App Feedback script. It can only add feedback, never show it.
+  // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // The address of the script that runs the optional rooms.
   rooms: 'https://script.google.com/macros/s/AKfycbxooPNQAr-S6WaeXrYqQezRkjRx44gpg6K7YKqqFYE4wNmQlAvtsazmpmdoW8B1iGic/exec',
   // The page that lists all the apps. The menu and About this app link to it.
   more: 'https://jimperry-panda2770.github.io/app-list/',
   notes: [
+    { version: '1.7.0', date: 'December 30, 2026', main: 'Vote on what comes next.', items: [
+      'Vote on ideas, on the pause screen: give a thumbs up or a thumbs down to ideas for the game. You have only a few thumbs up, so pick the ones you want most.',
+      'The same screen shows what’s planned and what’s already here. The list can change every Sunday.',
+      'Votes send your thumbs and a random number for your phone, so each phone counts once. No name or email.'
+    ] },
     { version: '1.6.0', date: 'December 29, 2026', main: 'Feedback has a plain Comment choice.', items: [
       'Under Feedback, choose Comment when it isn’t an idea, a problem or a question.'
     ] },
