@@ -38,7 +38,7 @@ function enter(r, hide) { R = { code: r.code, key: r.key || '', round: r.round, 
 /* ---------- Screens ---------- */
 function chip() { // the code takes the place of the game's name while in a room
   const h = $('header h1'); if (!h) return; if (!R) { if (h.dataset.name) h.textContent = h.dataset.name; h.classList.remove('inroom'); return; } h.dataset.name ||= h.textContent; h.classList.add('inroom');
-  const t = lost ? 'No signal' : R.playing !== R.round ? `New ${RG.noun}` : `${R.players.length} playing`; h.innerHTML = `<button class="chip" type="button" data-do="room" aria-haspopup="dialog" aria-label="Room ${R.code}, ${t}"><b>${R.code}</b><small>${t}</small></button>`;
+  const t = lost ? 'No signal' : R.playing !== R.round ? `New ${RG.noun}` : `${R.players.length} playing`; h.innerHTML = `<button class="chip" data-private type="button" data-do="room" aria-haspopup="dialog" aria-label="Room ${R.code}, ${t}"><b>${R.code}</b><small>${t}</small></button>`;
 }
 const PLACE = ['', 'first', 'second', 'third'];
 function who() {
@@ -50,8 +50,8 @@ function who() {
 }
 const link = () => `${APP.url}#room=${R.code}`;
 function qr() { const q = qrcode(0, 'M'); q.addData(link()); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`; return `<svg class="qrs" viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="QR code to join this room"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; }
-const btn = (act, t, main) => `<button class="btn${main ? ' main' : ''}" type="button" data-do="${act}">${t}</button>`;
-const pick = now => `<fieldset class="lvs"><legend>${RG.ask}</legend>${Object.entries(RG.levels).map(([k, [t, sub]]) => `<label><input type="radio" name="level" value="${k}" ${k === now ? 'checked' : ''}><span>${t}<small>${sub}</small></span></label>`).join('')}</fieldset>`;
+const btn = (act, t, main) => `<button data-safe class="btn${main ? ' main' : ''}" type="button" data-do="${act}">${t}</button>`;
+const pick = now => `<fieldset class="lvs" data-safe><legend>${RG.ask}</legend>${Object.entries(RG.levels).map(([k, [t, sub]]) => `<label><input type="radio" name="level" value="${k}" ${k === now ? 'checked' : ''}><span>${t}<small>${sub}</small></span></label>`).join('')}</fieldset>`;
 const hideBox = (on, show) => `<label class="tick" id="hide" ${show ? '' : 'hidden'}><input type="checkbox" name="hide" ${on ? 'checked' : ''}><span>Keep my progress private</span></label>`;
 const nameBox = () => `<label class="field">First name or nickname<input type="text" name="name" maxlength="20" autocomplete="given-name" autocapitalize="words" value="${esc(store.get('name') || '')}"></label>`;
 const lastLevel = () => { const l = store.get('level'); return RG.levels[l] ? l : RG.easy; };

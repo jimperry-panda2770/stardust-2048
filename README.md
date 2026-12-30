@@ -20,6 +20,7 @@ If `version.js` is not changed, players keep the old copy.
 | `game.js` | Playing, saving and backups |
 | `kit.js`, `kit.css` | The shared kit from PWA-Template: help, feedback, updates, sharing, read aloud. The same in every app. Never change it here |
 | `back.js`, `back.css` | The phone's Back button. Part of the shared kit, never changed here |
+| `snapshot.js` | The picture of the screen for feedback, with names and room codes covered. Part of the shared kit, never changed here |
 | `names.js` | The names from the shared kit that the game and rooms use |
 | `menus.css` | The colors of menus and pop-ups, in light and dark |
 | `rooms.js`, `rooms.css` | Optional rooms for playing with friends, shared with Huzzah Sudoku |

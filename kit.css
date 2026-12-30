@@ -1,4 +1,4 @@
-/* kit.css: looks for kit.js, working.js and beta.js. Part of the shared kit 2.1.0. NEVER edit it inside an app.
+/* kit.css: looks for kit.js, working.js and beta.js. Part of the shared kit 2.2.0. NEVER edit it inside an app.
    An app gives its own colors in its own styles, on :root. Each has a fallback, the color names in the template's styles.css:
      --kit-bg     behind the sheet      --card      --kit-main    main buttons               --acc
      --kit-ink    words                 --ink       --kit-on      words on main buttons      --accI
