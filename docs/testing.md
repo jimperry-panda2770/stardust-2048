@@ -43,7 +43,7 @@ A new screen that shows words from people, files or a service belongs in `inject
 The tests name each of these.
 
 - **A damaged save can leave the game stuck.** If the save on the device can still be read, but its best scores or challenges are empty, its mode is unknown, or a game has no tiles, the game can't open, even after a reload. A save that can't be read at all is handled: it is put aside, and the person is told. Backup files and links are cleaned by `take()`, except that a file with an unknown mode stops without a message. `boot()` in `game.js` needs the same care, and `data.spec.js` has the examples.
-- **On the smallest phones, 320 by 568,** the pause screen scrolls 81 pixels, and the word Feedback runs a little past its button. In the Wide font, Challenges does too, and so do three color names in Colors and text.
+- **On the smallest phones, 320 by 568,** the pause screen scrolls 81 pixels, and a few words run past their buttons: Feedback, Challenges, Moonlight, Daybreak, Fantastic and Medium. In most fonts it is 1 or 2 pixels. In the Wide font it is up to 9.
 - **The small picture in Feedback** is 32 pixels wide on a phone, and our rule is 44. It belongs to the shared kit, so the fix goes in PWA-Template.
 
 ## Which browser
