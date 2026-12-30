@@ -23,6 +23,7 @@ If `version.js` is not changed, players keep the old copy.
 | `qrcode.js` | QR Code Generator by Kazuhiko Arase, MIT license |
 | `version.js` | Version number, what's-new notes and web addresses |
 | `saves.js` | Warns when saving fails, and keeps a copy of a damaged save. The same in every app that has it |
+| `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |
 | `sw.js` | Offline play and updates |
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
 | `qr.svg` | The code people scan to open the game |
