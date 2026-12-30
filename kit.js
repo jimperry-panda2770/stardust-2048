@@ -6,7 +6,7 @@
    Load version.js and working.js first. qrcode.js is optional. */
 'use strict';
 self.Kit = (() => {
-  const VERSION = '2.1.0';
+  const VERSION = '2.2.0';
   const $ = (selector, within = document) => within.querySelector(selector);
 
   /* ---------- Words that are safe to put into a page ---------- */
@@ -56,7 +56,7 @@ self.Kit = (() => {
     out: 'M14 4H5v16h9M10 12h11M17 8l4 4l-4 4'
   };
   // APP.icons adds an app's own icons, or replaces one of these. slash draws a line through it, for "off".
-  const icon = (name, slash) => `<svg class="ico${name === 'more' ? ' fat' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path${name === 'aloud' ? ' fill="currentColor" stroke="none"' : ''} d="${APP.icons?.[name] ?? ICONS[name] ?? ''}${slash ? ICONS.off : ''}"/></svg>`;
+  const icon = (name, slash) => `<svg class="ico${name === 'more' ? ' fat' : ''}" viewBox="0 0 24 24" aria-hidden="true" data-safe><path${name === 'aloud' ? ' fill="currentColor" stroke="none"' : ''} d="${APP.icons?.[name] ?? ICONS[name] ?? ''}${slash ? ICONS.off : ''}"/></svg>`;
 
   /* ---------- The parts of the page the kit uses. It adds any that are missing ---------- */
   function part(id, tag, first) {
@@ -97,11 +97,13 @@ self.Kit = (() => {
   let onClose = null;
   // title is plain words. html must be the app's own code, with esc() around anything else.
   function open(title, html, closeWord = 'Close') {
-    hush(); onClose = null;
+    hush(); onClose = null; sheet.removeAttribute('data-safe');
     sheet.innerHTML = `<div class="bar"><h2 id="sheet-title" tabindex="-1">${safe(title)}</h2>${speech ? `<button class="round" type="button" ${MARK}="read" aria-label="Read this aloud">${icon('aloud')}</button>` : ''}${talkBtn('round')}</div><div class="body">${html}</div><div class="foot">${button('close', safe(closeWord))}</div>`;
     if (!sheet.open) sheet.showModal();
     $('.body', sheet).scrollTop = 0; $('#sheet-title').focus({ preventScroll: true });
   }
+  // Call it right after opening a sheet that shows only the app's own words. Then a picture for feedback doesn't cover them. The next sheet starts covered again.
+  function allSafe() { sheet.setAttribute('data-safe', ''); }
   function close() { if (sheet.open) sheet.close(); }
   // The browser reports a close a moment later. By then another sheet may be open, and it isn't the one that closed.
   sheet.addEventListener('close', () => { if (sheet.open) return; hush(); const then = onClose; onClose = null; then?.(); });
@@ -254,20 +256,28 @@ self.Kit = (() => {
   // A tap outside closes it, unless something has been typed.
   feed.addEventListener('click', event => { if (event.target === feed && !$('textarea', feed)?.value.trim()) feed.close(); });
 
+  // With snapshot.js, the kit takes the picture by itself. Everything in it is covered unless it's marked safe. See docs/kit.md.
+  const LEFT_OUT = '#update, #ktoast, #kfeed, #leave, #backnote, .working, .sr';
+  function screenPicture(pressed) {
+    if (APP.picture) return APP.picture(pressed);
+    if (typeof Snapshot !== 'object') return '';
+    return Snapshot.take(APP.leaveOut ? `${LEFT_OUT}, ${APP.leaveOut}` : LEFT_OUT) ? Snapshot.data() : '';
+  }
+  const pictureCovered = () => typeof Snapshot === 'object' && Snapshot.covered();
   let about = '', shot = ''; // from the screen Feedback was opened on, and kept for Send another
   ACTIONS.feedback = pressed => {
     if (!APP.inbox) { open('Feedback', '<p>Feedback isn’t set up for this app yet. Nothing is sent.</p>'); return; }
     if (Working.on) return;
     hush();
     // APP.context() gives a few words about the app, such as the level. Never about the person. They can untick it.
-    // APP.picture() can give a small picture of the screen. It's never sent unless they tick the box.
-    if (!feed.open) { about = String(APP.context?.(pressed) || '').slice(0, 500); const given = APP.picture?.(pressed); shot = typeof given === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(given) ? given : ''; }
+    // The picture of the screen is never sent unless they tick the box.
+    if (!feed.open) { about = String(APP.context?.(pressed) || '').slice(0, 500); const given = screenPicture(pressed); shot = typeof given === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(given) ? given : ''; }
     const had = store.get('stars') || 0, waiting = (store.get('outbox') || []).length, most = APP.max || 1000, once = newId(), careful = value(APP.careful);
     fillFeed(`<form id="fb"><fieldset class="stars"><legend>How do you like it?</legend>${[1, 2, 3, 4, 5].map(n => `<label><input type="radio" name="stars" value="${n}" ${n === had ? 'checked' : ''}><span class="sr">${n} ${n === 1 ? 'star' : 'stars'}: ${STARS[n]}</span>${icon('star')}</label>`).join('')}<output>${had ? STARS[had] : 'Tap a star'}</output></fieldset>
       <fieldset class="seg two"><legend>What would you like to tell us?</legend>${KINDS.map((kind, i) => `<label><input type="radio" name="kind" value="${kind}" ${i ? '' : 'checked'}><span>${kind}</span></label>`).join('')}</fieldset>
       <label class="field"><span>Comment <span class="soft">(optional)</span></span><textarea name="comment" rows="3" maxlength="${most}"></textarea></label>
       ${about ? `<label class="check"><input type="checkbox" name="about" checked><span>${safe(APP.contextLabel || 'Include where I was in the app')}<small>${esc(about)}</small></span></label>` : ''}
-      ${shot ? `<div class="shot"><label class="check"><input type="checkbox" name="picture"><span>Add this picture of the screen<small>Tap the picture to see all of it.</small></span></label><button class="thumb" type="button" aria-label="Show the whole picture" aria-expanded="false"><img src="${shot}" alt="The screen you were on"></button></div>` : ''}
+      ${shot ? `<div class="shot"><label class="check"><input type="checkbox" name="picture"><span>Add this picture of the screen<small>Tap the picture to see all of it.${pictureCovered() ? ' Words and photos are covered.' : ''}</small></span></label><button class="thumb" type="button" aria-label="Show the whole picture" aria-expanded="false"><img src="${shot}" alt="The screen you were on"></button></div><p class="soft small">Add the picture only if it helps show what you’re telling us about.</p>` : ''}
       <p class="err" role="alert"></p><p class="soft small">Sends your stars, comment${lasting() ? ', the app’s version and a random number for this device' : ' and the app’s version'}. No name or email.${careful ? ` ${safe(careful)}` : ''}${waiting ? ` ${waiting} waiting to be sent.` : ''}</p></form>`, 'Cancel', '<button class="btn main" type="submit" form="fb">Send</button>');
     const form = $('#fb'), problem = $('.err', form), send = $('.foot .main', feed), thumb = $('.thumb', form);
     const tell = text => { problem.textContent = text; problem.scrollIntoView({ block: 'nearest' }); };
@@ -306,7 +316,7 @@ self.Kit = (() => {
     if (navigator.share) { try { await navigator.share({ title: APP.name, text, url }); return; } catch (error) { if (error.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(`${text} ${url}`); close(); toast('Copied. Paste it into a message.'); } catch { close(); toast(url); }
   }
-  ACTIONS.share = () => { const code = qrPicture(); open('Share this app', `${code ? `${code}<p class="center">Someone nearby can point their camera at this.</p>` : ''}${button('sharelink', 'Send the link', true)}`); };
+  ACTIONS.share = () => { const code = qrPicture(); open('Share this app', `${code ? `${code}<p class="center">Someone nearby can point their camera at this.</p>` : ''}${button('sharelink', 'Send the link', true)}`); allSafe(); };
   ACTIONS.sharelink = () => shareText(APP.invite || `Try ${APP.name}.`);
 
   let offer = null; // the browser's own install question, when it has one
@@ -322,7 +332,7 @@ self.Kit = (() => {
       ['Computer', ['Open this page in Chrome or Edge.', 'Click the install icon at the right end of the address bar.'], !apple && !android]
     ].sort((a, b) => b[2] - a[2]);
     // APP.offline = false is for an app that needs a signal, such as one with sign-in.
-    open('Put it on your phone', `<p>It opens from its own icon and works ${APP.offline === false ? 'like any other app' : 'without a signal'}.</p>${offer ? button('installnow', 'Install now', true) : ''}${ways.map(([name, steps], i) => `<details ${i ? '' : 'open'}><summary>${name}</summary><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol></details>`).join('')}`);
+    open('Put it on your phone', `<p>It opens from its own icon and works ${APP.offline === false ? 'like any other app' : 'without a signal'}.</p>${offer ? button('installnow', 'Install now', true) : ''}${ways.map(([name, steps], i) => `<details ${i ? '' : 'open'}><summary>${name}</summary><ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol></details>`).join('')}`); allSafe();
   };
   ACTIONS.installnow = async () => { const question = offer; offer = null; close(); if (question) { question.prompt(); try { await question.userChoice; } catch { /* closed */ } } };
 
@@ -353,14 +363,14 @@ self.Kit = (() => {
   ACTIONS.apps = () => { if (!APP.more) return; const link = document.createElement('a'); link.href = APP.more; link.target = '_blank'; link.rel = 'noopener'; link.click(); };
   // Behind the grown-ups question it is a button, because a plain link would skip the question.
   const moreLink = () => (!APP.more ? '' : APP.grownUps?.actions?.includes('apps') ? button('apps', 'See more of our apps') : `<p><a class="btn" href="${esc(APP.more)}" target="_blank" rel="noopener">See more of our apps</a></p>`);
-  ACTIONS.credits = () => open('About this app', `<p class="by">Made by Jim Perry and Claude.</p><dl><dt>Jim Perry</dt><dd>The idea, the decisions and the testing</dd><dt>Claude</dt><dd>The design, code and writing. Claude is an AI made by Anthropic.</dd></dl>${APP.thanks ? `<p>${safe(APP.thanks)}</p>` : ''}${moreLink()}<p class="soft small">${safe(APP.name)}, version ${esc(APP.version)}</p>`);
+  ACTIONS.credits = () => { open('About this app', `<p class="by">Made by Jim Perry and Claude.</p><dl><dt>Jim Perry</dt><dd>The idea, the decisions and the testing</dd><dt>Claude</dt><dd>The design, code and writing. Claude is an AI made by Anthropic.</dd></dl>${APP.thanks ? `<p>${safe(APP.thanks)}</p>` : ''}${moreLink()}<p class="soft small">${safe(APP.name)}, version ${esc(APP.version)}</p>`); allSafe(); };
 
   /* ---------- Updates: a new version downloads quietly, then waits for a yes ---------- */
   const AWAY = 10 * 60 * 1000; // looks for an update after ten minutes away
   let registration = null, ready = null, wanted = false, cameFrom = null;
   const updateBar = html => { update.innerHTML = html ? `<div class="up">${html}</div>` : ''; };
 
-  ACTIONS.news = () => open('What’s new', `<p>You have version ${esc(APP.version)}.</p>${ready ? `<h3>Ready to install</h3>${notesHtml(ready.notes.filter(n => newer(n.version, APP.version)), APP.version)}${button('update', 'Update now', true)}<h3>Already installed</h3>` : ''}${notesHtml(APP.notes, cameFrom)}${ready ? '' : button('check', 'Check for an update')}`);
+  ACTIONS.news = () => { open('What’s new', `<p>You have version ${esc(APP.version)}.</p>${ready ? `<h3>Ready to install</h3>${notesHtml(ready.notes.filter(n => newer(n.version, APP.version)), APP.version)}${button('update', 'Update now', true)}<h3>Already installed</h3>` : ''}${notesHtml(APP.notes, cameFrom)}${ready ? '' : button('check', 'Check for an update')}`); allSafe(); };
 
   // Shows "Update ready". A game with APP.busy() holds it back, and calls this at a good moment.
   function banner() {
@@ -443,7 +453,7 @@ self.Kit = (() => {
     const paint = () => Object.assign(document.documentElement.dataset, { look: chosen.look, mode: chosen.mode, text: chosen.text, contrast: chosen.contrast ? 'high' : 'normal' });
     paint();
     ACTIONS.look = () => {
-      open('Colors and text size', `<form id="lookf" data-saved>${looks(APP.looks, chosen.look, 'Color theme')}${seg('mode', MODES, chosen.mode, 'Light or dark')}${seg('text', TEXTS, chosen.text, 'Text size')}${tick('contrast', chosen.contrast, 'High contrast')}${APP.fixed ? `<p class="soft small">${safe(value(APP.fixed))}</p>` : ''}</form>`, 'Done');
+      open('Colors and text size', `<form id="lookf" data-saved>${looks(APP.looks, chosen.look, 'Color theme')}${seg('mode', MODES, chosen.mode, 'Light or dark')}${seg('text', TEXTS, chosen.text, 'Text size')}${tick('contrast', chosen.contrast, 'High contrast')}${APP.fixed ? `<p class="soft small">${safe(value(APP.fixed))}</p>` : ''}</form>`, 'Done'); allSafe();
       const form = $('#lookf'); form.addEventListener('submit', event => event.preventDefault());
       form.addEventListener('change', () => {
         const d = new FormData(form); chosen = { look: d.get('look'), mode: d.get('mode'), text: d.get('text'), contrast: d.has('contrast') };
@@ -493,7 +503,7 @@ self.Kit = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden && store.get('used')) store.set('used', Date.now()); });
 
   return {
-    VERSION, MARK, $, esc, safe, store, newId, phoneId, isAdmin, ICONS, icon, say, toast, ACTIONS, open, close, ask, row, button, sheet, whenClosed(then) { onClose = then; }, feed,
+    VERSION, MARK, $, esc, safe, store, newId, phoneId, isAdmin, ICONS, icon, say, toast, ACTIONS, open, allSafe, close, ask, row, button, sheet, whenClosed(then) { onClose = then; }, feed,
     speech, speak, hush, readBtn, wordsIn, KINDS, STARS, WORDS5: STARS, CANT_SAVE, queue, sendBox, sendRating, qr, shareText, installed, talkBtn,
     newer, notesFor: itemsOf, help, banner, startUpdates, TEXTS, MODES, seg, looks, tick, lookName, saveFile, readFile, backupHtml, taskCard, openTasks, unused
   };
