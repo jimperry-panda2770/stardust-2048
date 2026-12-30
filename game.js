@@ -51,8 +51,8 @@ const G=[
 const KEY='stardust2048';
 let D={mode:'classic',best:{},saves:{},goals:{},seen:1,sound:false};
 const load=d=>{if(d&&d.saves)D={...D,...d}};
-try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-const save=()=>{if(tour!==null)return;D.saves[D.mode]=S;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+load(Saves.read(KEY,x=>x?.saves));
+const save=()=>{if(tour!==null)return;D.saves[D.mode]=S;Saves.write(KEY,JSON.stringify(D))};
 let hitT=0,tour=null,S,aim=null,first=null,running=false,last=0,paintT=0;
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const rnd=()=>{S.rng=(S.rng+0x6D2B79F5)|0;let t=Math.imul(S.rng^S.rng>>>15,1|S.rng);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -342,7 +342,7 @@ const TOPICS=[
 ['Tips, score and streaks',['Pick a corner and keep your biggest tile there. Swipe mostly in the two directions that push toward it.','Line up big worlds beside it in order, so one merge sets off the next.','Each merge scores the number it makes. Outside Learn, Classic and Friends, merging on 5 swipes in a row doubles your score, and 10 in a row triples it.']],
 ['The pause screen',['It lists your challenges, the worlds you’ve reached, and your games, best score and top world in each mode.','Colors and text has seven themes, four number sizes, four fonts and a high contrast look. Speed switches between calm and quick slides.']],
 ['Sound and reading aloud',['The music note turns sound on or off, and the game remembers your choice.','The letter A with sound waves on a screen reads it aloud in your phone’s own voice. Tap it again to stop. To change the voice or speed, use your phone’s text-to-speech settings.']],
-['Saving, backups and privacy',['Games, scores and challenges save by themselves on this device. There are no accounts, ads or tracking.','Playing with friends is optional. If you use a room, your name, level and progress go to the app’s private storage so the room can work, and your friends see them. If you keep your progress private, it isn’t sent at all. Rooms clear after about a day, and nothing about who won is kept.','Clearing your browser’s data erases them. Backup, on the pause screen, saves a file you can bring back on any phone.','If you send feedback, it includes your stars, your comment and the game’s version, but not your name or email.']],
+['Saving, backups and privacy',['Games, scores and challenges save by themselves on this device. There are no accounts, ads or tracking.','Playing with friends is optional. If you use a room, your name, level and progress go to the app’s private storage so the room can work, and your friends see them. If you keep your progress private, it isn’t sent at all. Rooms clear after about a day, and nothing about who won is kept.','Clearing your browser’s data erases them. Backup, on the pause screen, saves a file you can bring back on any phone.','If you send feedback, it includes your stars, your comment, the game’s version and a random number that stays the same for this game on this phone. It doesn’t include your name or email.']],
 ['Installing and updates',['<button class="btn" type="button" data-do="install">Put it on your phone</button>','When there’s an update, a message says which version you have, which one is ready and the main change. In the middle of a game, a dot on the Pause button waits instead.','It installs only when you tap Update now, and your games stay put.']]];
 APP.invite='Try Stardust 2048. Swipe to merge matching worlds, from dust to a sun.';
 APP.thanks='With thanks to Gabriele Cirulli, who made the original 2048, the makers of the Fredoka, Figtree, Lexend and Atkinson Hyperlegible fonts, and Kazuhiko Arase for the code that draws room QR codes. Read aloud icon by Microsoft, from Fluent System Icons.';
