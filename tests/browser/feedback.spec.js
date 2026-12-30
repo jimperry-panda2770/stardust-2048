@@ -1,0 +1,28 @@
+'use strict';
+// Feedback, with a pretend answer. These tests also prove what is sent, and what isn't.
+const { test, expect, saved, resume, more, answer } = require('./site.js'), { data } = require('../samples.js');
+const INBOX = 'https://script.google.com/', feed = page => page.locator('#kfeed'), send = page => feed(page).getByRole('button', { name: 'Send', exact: true }).click(), done = page => page.locator('dialog.working');
+const ROOM = { code: 'TEST42', key: '', round: 1, playing: 1, rev: 1, seed: 5, style: 'race', players: [{ name: 'Zoë', level: '128', you: true }, { name: 'Robin', level: '512', pct: 40 }], sent: 0, told: false };
+
+test('nothing is sent just by playing', async ({ page, site }) => { await site.open(page); await resume(page); for (const k of ['Left', 'Down', 'Right']) await page.keyboard.press(`Arrow${k}`); await page.waitForTimeout(400); expect(site.outside).toEqual([]); });
+test('feedback sends what the form says, and what was being played', async ({ page, site }) => {
+  const got = await answer(page, INBOX, () => ({ ok: true })); await site.open(page); await resume(page); await page.locator('#fbb').click(); await send(page); await expect(feed(page).getByRole('alert')).toHaveText('Tap a star or write a comment.'); await expect(feed(page).locator('.seg span')).toHaveText(['Idea', 'Problem', 'Question', 'Comment']); const tops = await feed(page).locator('.stars label').evaluateAll(l => l.map(x => Math.round(x.getBoundingClientRect().top))); expect(new Set(tops).size, 'the five stars are on one row').toBe(1);
+  await feed(page).getByRole('radio', { name: '5 stars: Love it' }).check(); await send(page); await expect(done(page)).toContainText('Sent. Thank you!'); expect(got).toHaveLength(1); const m = JSON.parse(got[0].body); expect(Object.keys(m).sort()).toEqual(['admin', 'app', 'comment', 'details', 'id', 'kind', 'phone', 'stars', 'version']); expect(m).toMatchObject({ app: 'stardust-2048', version: site.app.version, stars: 5, kind: 'Rating', comment: '', admin: false }); expect(m.details).toContain('Mode: Classic. Score: 100');
+});
+test('what was being played, and the picture, are left out unless wanted', async ({ page, site }) => {
+  const got = await answer(page, INBOX, () => ({ ok: true })); await site.open(page); await resume(page); await page.locator('#fbb').click(); await expect(feed(page).locator('[name=picture]')).not.toBeChecked(); await feed(page).getByRole('checkbox', { name: /Include what I was playing/ }).uncheck(); await feed(page).getByRole('textbox').fill('Hi'); await send(page); await expect(done(page)).toContainText('Sent.'); const m = JSON.parse(got[0].body); expect(m.details).toBeUndefined(); expect(m.picture).toBeUndefined();
+});
+test('nothing about a room goes with feedback', async ({ page, site }) => {
+  await answer(page, INBOX, () => ({ ok: true, same: true })); const got = []; page.on('request', r => { if (r.url().startsWith(INBOX)) got.push(JSON.parse(r.postData())); }); await site.open(page, data(), { more: { 'stardust-2048.room': JSON.stringify(ROOM), 'stardust-2048.name': '"Zoë"' } }); await resume(page); await expect(page.locator('.chip')).toContainText('TEST42'); await page.locator('#fbb').click(); await feed(page).getByRole('textbox').fill('Hi'); await feed(page).locator('[name=picture]').check(); await send(page); await expect(done(page)).toContainText('Sent.'); const m = got.find(x => x.app); expect(m.picture).toMatch(/^data:image\/jpeg/); expect(JSON.stringify({ ...m, picture: '' })).not.toMatch(/TEST42|Zo|Robin/);
+});
+test('the picture for feedback covers a room’s code, and never shows its names', async ({ page, site }) => {
+  await answer(page, INBOX, () => ({ ok: true, same: true })); await site.open(page, data(), { more: { 'stardust-2048.room': JSON.stringify(ROOM), 'stardust-2048.name': '"Zoë"' } }); await resume(page); await expect(page.locator('.chip')).toContainText('TEST42');
+  // Every spot across the room's button has to be the same plain gray.
+  const spots = await page.evaluate(async () => { const r = document.querySelector('.chip').getBoundingClientRect(); Snapshot.take(); const i = new Image(); i.src = Snapshot.data(9e6); await i.decode(); const c = document.createElement('canvas'), g = c.getContext('2d'), k = i.width / innerWidth; c.width = i.width; c.height = i.height; g.drawImage(i, 0, 0); return [...g.getImageData((r.left + r.width * .15) * k, (r.top + r.height * .2) * k, r.width * .7 * k, r.height * .6 * k).data].filter((v, n) => n % 4 < 3); });
+  expect(spots.length).toBeGreaterThan(300); expect(Math.min(...spots)).toBeGreaterThan(120); expect(Math.max(...spots)).toBeLessThan(152);
+  await page.locator('.chip').click(); await expect(page.locator('#who')).toContainText('Robin'); expect(await page.locator('#who').evaluate(e => !!e.closest('[data-safe]') || !!e.querySelector('[data-safe]'))).toBe(false);
+});
+test('feedback waits without a signal, and is sent once later', async ({ page, site, errors }) => {
+  let signal = false; const got = await answer(page, INBOX, () => (signal ? { ok: true } : 'offline')); await site.open(page); await more(page, 'Feedback'); await feed(page).getByRole('radio', { name: 'Comment', exact: true }).check(); await feed(page).getByRole('textbox').fill('Later'); await send(page); await expect(done(page)).toContainText('It will be sent later'); const box = () => saved(page, 'stardust-2048.outbox'), [waiting] = await box(); expect(waiting).toMatchObject({ kind: 'Comment', comment: 'Later' }); const before = got.length;
+  signal = true; await page.reload(); await expect.poll(box).toEqual([]); expect(got).toHaveLength(before + 1); await page.reload(); await page.waitForTimeout(400); expect(got).toHaveLength(before + 1); errors.length = 0;
+});

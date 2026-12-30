@@ -6,11 +6,16 @@ It installs to the home screen and works offline. There are no accounts, no ads 
 
 ## Publishing an update
 
-1. Open `version.js`. Raise the version number (for example `1.0.0` to `1.1.0`) and add a note at the top of the list saying what changed.
-2. Choose **Add file > Upload files**, add every changed file **together with `version.js`**, and commit once.
-3. Players see "An update is ready" with your notes the next time they open the game online. It installs when they tap **Update now**.
+1. Make a branch, and change what you need there.
+2. In `version.js`, raise the version number (for example `1.0.0` to `1.1.0`) and add a note at the top of the list. Add the same version to `CHANGELOG.md`.
+3. Open a pull request. Merging into `main` publishes the game.
+4. Players see "Update ready" with your main line the next time they open the game online. It installs when they tap **Update now**.
 
 If `version.js` is not changed, players keep the old copy.
+
+## Checking it
+
+With [Node.js](https://nodejs.org) 22 or newer: `npm ci`, then `npm run checks` for the quick checks, or `npm test` for everything. `npm start` opens it on your computer. See [Testing](docs/testing.md), [How it works](docs/how-it-works.md) and, for Claude, [CLAUDE.md](CLAUDE.md).
 
 ## Files
 
@@ -32,6 +37,7 @@ If `version.js` is not changed, players keep the old copy.
 | `manifest.webmanifest`, `icon-*.png` | Home screen name and icon |
 | `qr.svg` | The code people scan to open the game |
 | `fredoka.woff2`, `font-*.woff2`, `fonts-license.txt` | Fonts and their license |
+| `scripts/`, `tests/`, `docs/`, `.github/`, `.claude/` | Checks and guides for the people working on it. Players never download them |
 
 ## Credits
 
