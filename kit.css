@@ -24,3 +24,5 @@
 #ktoast { position: fixed; z-index: 6; left: 50%; bottom: 5rem; translate: -50% 1rem; width: max-content; max-width: 90vw; padding: .7rem 1.1rem; border-radius: 12px; background: var(--i); color: var(--p); font-weight: 600; opacity: 0; pointer-events: none; transition: .2s; } #ktoast.on { opacity: 1; translate: -50% 0; }
 #sheet .filel { position: relative; cursor: pointer; } #sheet .filel input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 #sheet button { min-height: 0; border-radius: 12px; } #sheet .line { border-radius: 0; background: none; color: inherit; } #sheet .round { background: none; min-height: 2.9rem; border-radius: 50%; } #sheet .round.on { background: var(--go); }
+/* The four kinds of feedback sit two by two, so the words fit at every text size */
+#sheet fieldset.seg:has([name=kind]) { display: grid; grid-template-columns: 1fr 1fr; } #sheet fieldset.seg:has([name=kind]) legend { grid-column: 1/-1; } #sheet fieldset.seg:has([name=kind]) label { border: 2px solid var(--e); margin: 0 -2px -2px 0; }
