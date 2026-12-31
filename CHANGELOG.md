@@ -7,6 +7,14 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.9.0 were copied from `version.js` when this file was started.
 
+## [1.9.1] - 2026-12-30
+
+### Fixed
+- After opening a room's link, going back could open the link again. `back.js` copied the address, with the room's code still in it, before `rooms.js` took it out. Back now starts after `rooms.js`, as in Huzzah Sudoku.
+
+### Saved data
+- No change.
+
 ## [1.9.0] - 2026-12-30
 
 ### Changed

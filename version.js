@@ -3,7 +3,7 @@
 self.APP = {
   id: 'stardust-2048',
   name: 'Stardust 2048',
-  version: '1.9.0',
+  version: '1.9.1',
   url: 'https://jimperry-panda2770.github.io/stardust-2048/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -15,6 +15,9 @@ self.APP = {
   contextLabel: 'Include what I was playing',
   qr: 'qr.svg',
   notes: [
+    { version: '1.9.1', date: 'December 30, 2026', main: 'Back closes a room’s screen the first time.', items: [
+      'After you open a room’s link, your phone’s Back button closes the room’s screen the first time. Before, the screen could open again.'
+    ] },
     { version: '1.9.0', date: 'December 30, 2026', main: 'Add a picture of the screen to your feedback.', items: [
       'Feedback can include a picture of the screen you were on. It goes only if you tick its box, and tapping it shows all of it first.',
       'Names and room codes are covered in the picture.'
