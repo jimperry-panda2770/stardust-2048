@@ -368,7 +368,8 @@ function goBack(){
  else if(!$('over').hidden&&$('over').dataset.ask)$('over').querySelector('button').click();
  else menu(true);
  return true}
-Back.start({back:goBack,depth});
+// Back starts once rooms.js has taken a room's code out of the address. Otherwise going back would open that link again
+addEventListener('DOMContentLoaded',()=>{Back.start({back:goBack,depth});Back.need(depth())});
 // ---- what Feedback can say about the game. Never the room code, a name or anything else about the person
 const screenName=()=>tour!==null?`Walkthrough, step ${tour+1} of ${Q.length}`:!$('menu').hidden?$('menuh').textContent==='Paused'?'Pause':'Welcome back':!$('look').hidden?'Colors and text':!$('over').hidden?$('over').querySelector('strong').textContent:'Playing';
 APP.context=()=>{const o=D.look,top=Math.max(0,...S.tiles.map(t=>t.v));
