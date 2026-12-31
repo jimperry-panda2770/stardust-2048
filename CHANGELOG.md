@@ -7,6 +7,14 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.9.0 were copied from `version.js` when this file was started.
 
+## [1.9.2] - 2026-12-31
+
+### Changed
+- A picture for feedback that is taken from Pause leaves the Pause screen out, and shows the game behind it. Names and room codes stay covered. The details still say that the person was on Pause.
+
+### Saved data
+- No change.
+
 ## [1.9.1] - 2026-12-30
 
 ### Fixed

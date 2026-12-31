@@ -1,6 +1,6 @@
 {
   "name": "stardust-2048",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "private": true,
   "description": "Checks and tests for Stardust 2048. The game itself needs none of this.",
   "engines": {

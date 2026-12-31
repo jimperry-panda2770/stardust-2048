@@ -47,6 +47,8 @@ There are no upgrade steps. The game reads what is there and fills in what is mi
 
 The tests check each of these. A new address needs Jim's approval, and goes in both `hosts` in `scripts/app-facts.js` and the policy in `index.html`.
 
+The picture leaves the pause screen out, with `leaveOut` in `version.js`, so it shows the game behind it.
+
 ## Offline use and updates
 
 `sw.js` keeps a copy of every file under the game's version. A new version downloads in the background and waits for **Update now**. In the middle of a game, a dot on Pause waits instead. A download that fails is dropped, and the old version keeps working.
