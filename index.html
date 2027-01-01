@@ -93,7 +93,7 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{back
 <style>
 #coach,#tourbar,.touring #bar,.touring #rule,.touring #stat,.touring #tools,.touring #pause,.touring #helpb,#hint,#how,.learn #undo,.learn #zap,.learn #swap{display:none}
 .touring #coach{display:block;position:relative;min-height:142px;margin-top:12px}
-#tt{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:-10px}#aloud{background:var(--deep);padding:0 14px;font-size:15px}#aloud[aria-pressed=true]{background:var(--sun);color:var(--onsun)}#coach small{color:var(--sun);font-size:15px}#coach h2{margin:2px 0 6px;font-size:25px}#coach p{color:var(--soft);font-size:17px;line-height:1.35}
+#tt{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-top:-10px}#aloud{background:var(--deep);width:46px;min-height:46px;padding:0;display:grid;place-items:center}#aloud[hidden]{display:none}#aloud svg,#ktoast svg{width:26px;height:26px}#aloud[aria-pressed=true]{background:var(--sun);color:var(--onsun)}#coach small{color:var(--sun);font-size:15px}#coach h2{margin:2px 0 6px;font-size:25px}#coach p{color:var(--soft);font-size:17px;line-height:1.35}
 .touring #tourbar{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px}#tourbar button{background:var(--deep);min-height:56px}#tourbar #tgo{background:var(--hot);color:var(--onhot);font-weight:600}
 .learn #tools{grid-template-columns:repeat(3,1fr)}.learn #hint,.learn #how{display:block}
 .held{transition:none!important;z-index:5;cursor:grabbing}.held>div{transform:scale(1.12)}.learn .t{cursor:grab}
@@ -101,7 +101,7 @@ select:focus-visible{outline:3px solid var(--sun);outline-offset:3px}option{back
 #hand{position:absolute;left:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#fff4df;color:#07302f;display:grid;place-items:center;z-index:6;pointer-events:none;box-shadow:0 4px 0 #0326;animation:go 1.7s ease-in-out infinite}#hand svg{width:34px}
 @keyframes go{0%{translate:calc(var(--x)*-70px) calc(var(--y)*-70px);opacity:0}25%{opacity:1}75%{opacity:1}100%{translate:calc(var(--x)*70px) calc(var(--y)*70px);opacity:0}}
 </style>
-<div id="coach" data-safe aria-live="polite"><div id="tt"><small id="tn"></small><button id="aloud" aria-pressed="false" hidden>Read aloud</button></div><h2 id="th"></h2><p id="tp"></p></div>
+<div id="coach" data-safe aria-live="polite"><div id="tt"><small id="tn"></small><button id="aloud" aria-pressed="false" aria-label="Read each step aloud" hidden></button></div><h2 id="th"></h2><p id="tp"></p></div>
 <div id="area" data-safe><div id="board" tabindex="0" role="application" aria-label="Game board. Swipe or use the arrow keys to slide the worlds."><div id="grid"></div><div id="tiles"></div><div id="hand" hidden></div><div id="over" hidden></div></div></div>
 <div id="tools" data-safe>
 <button id="hint">Hint</button><button id="how">How to play</button><button id="undo">Undo<small></small></button><button id="zap" aria-pressed="false">Zap<small></small></button><button id="swap" aria-pressed="false">Swap<small></small></button><button id="new">New game</button></div>
