@@ -3,7 +3,7 @@
 self.APP = {
   id: 'stardust-2048',
   name: 'Stardust 2048',
-  version: '1.9.2',
+  version: '1.9.3',
   url: 'https://jimperry-panda2770.github.io/stardust-2048/',
   // The address of the App Feedback script. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -16,7 +16,14 @@ self.APP = {
   qr: 'qr.svg',
   // The picture for feedback leaves the pause screen out, so it shows the game behind it.
   leaveOut: '#menu',
+  // The game's own buttons at the bottom: on the pause screen, in a game and in the walkthrough. Short messages stay above them.
+  above: '#foot, #tools, #tourbar',
   notes: [
+    { version: '1.9.3', date: 'January 1, 2027', main: 'Short messages no longer cover the buttons.', items: [
+      'Messages such as Press back again to leave now sit above the buttons at the bottom.',
+      'Tap a short message to close it, or have it read aloud.',
+      'In How to play, the letter A with sound waves reads each step aloud, as on our other screens.'
+    ] },
     { version: '1.9.2', date: 'December 31, 2026', main: 'From Pause, the picture in Feedback shows your game.', items: [
       'When you send feedback from Pause and add a picture, it shows your game instead of the Pause screen.',
       'Names and room codes are still covered, and it still goes only if you tick its box.'

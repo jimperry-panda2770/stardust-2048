@@ -28,5 +28,7 @@ test('feedback waits without a signal, and is sent once later', async ({ page, s
 });
 test('from Pause, the picture shows the game behind it', async ({ page, site }) => {
   await site.open(page); await resume(page); const words = () => page.evaluate(() => { const pen = CanvasRenderingContext2D.prototype, { fillText } = pen, seen = []; pen.fillText = function (text, ...at) { seen.push(String(text)); return fillText.call(this, text, ...at); }; [...document.querySelectorAll('[data-do=feedback]')].filter(e => e.getClientRects().length).pop().click(); pen.fillText = fillText; const shot = document.querySelector('#kfeed .thumb img')?.src || ''; document.querySelector('#kfeed').close(); return shot.startsWith('data:image/') ? seen.join(' ') : ''; });
-  const game = await words(); expect(game).toContain('Stardust 2048'); await page.evaluate(() => history.back()); await expect(page.locator('#menuh')).toHaveText('Paused'); const paused = await words(); expect(paused).toBe(game); expect(paused).not.toContain('Paused'); await expect(page.locator('#menu')).toBeVisible();
+  // A new tile is see-through for about a fifth of a second, and a picture taken then leaves it out. So wait until they have all appeared.
+  await page.evaluate(() => Promise.all(document.querySelector('#tiles').getAnimations({ subtree: true }).map(a => a.finished)));
+  const game = await words(); expect(game).toContain('Stardust 2048'); expect(game, 'the tiles are in it').toContain('2 2 4 8 16 32'); await page.evaluate(() => history.back()); await expect(page.locator('#menuh')).toHaveText('Paused'); const paused = await words(); expect(paused).toBe(game); expect(paused).not.toContain('Paused'); await expect(page.locator('#menu')).toBeVisible();
 });

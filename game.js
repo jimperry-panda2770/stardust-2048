@@ -117,7 +117,7 @@ function tourMove(d){if(!todo.length)return;if(d!==todo[0]){toast('Try swiping '
  const {merged,dead}=slide(d);todo.shift();if(Q[tour][6])spawn(2);if(merged.length)beep(180*2**(lv(merged[0].v)/5));draw(merged,dead);coach()}
 function tourStart(){running=false;if(aim)setAim(null);save();$('menu').hidden=true;step(0)}
 // read the walkthrough out loud with the phone's own voice
-let reading=false;$('aloud').hidden=!Kit.speech;
+let reading=false;$('aloud').hidden=!Kit.speech;$('aloud').innerHTML=icon('aloud');
 function say(){Kit.speak($('th').textContent.replace(/[?.!]?$/,m=>m||'.')+' '+$('tp').textContent)}
 $('aloud').onclick=()=>{reading=!reading;$('aloud').setAttribute('aria-pressed',reading);reading?say():hush()};
 function pickSound(on){const was=D.sound,first=!D.toured;D.sound=on;snd();if(on)beep(523,.25);else if(was)redFlash();tourEnd(D.mode);

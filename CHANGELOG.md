@@ -7,6 +7,21 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.9.0 were copied from `version.js` when this file was started.
 
+## [1.9.3] - 2027-01-01
+
+### Added
+- `npm run check:standards`, with this game's answers in `scripts/standards-here.json`. It only warns. The workflow and skills use it.
+
+### Changed
+- Shared kit **2.3.1**, from 2.2.0. `APP.above` names the game's buttons at the bottom, so short messages stay above them.
+- In How to play, read aloud is the letter A with sound waves. The walkthrough itself stays as it is, because people learn by swiping.
+
+### Fixed
+- The test "from Pause, the picture shows the game behind it" sometimes failed on GitHub. A new tile is see-through for about a fifth of a second, and the test could take its first picture then. It now waits until the tiles have appeared, and also checks that their numbers are in the picture. The game itself was right.
+
+### Saved data
+- No change.
+
 ## [1.9.2] - 2026-12-31
 
 ### Changed
